@@ -22,44 +22,96 @@ import validate  # noqa: E402
 SET_DIR = "/data/peel/achievements/sets"
 
 STYLE = """
-:root { color-scheme: light dark; --bg:#f6f6f4; --panel:#fff; --ink:#1b1c1f; --dim:#666a73; --line:#e2e2de; --accent:#b96a00; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#17181c; --panel:#202125; --ink:#ececec; --dim:#9a9da6; --line:#2e3036; --accent:#f5a033; }
+:root { color-scheme: dark; --bg:#0e0f12; --panel:#17191e; --raise:#1e2127; --line:#272a32; --ink:#f2f2f3; --dim:#a0a4ae; --accent:#ffa233; --on-accent:#1a1204; --glow:rgba(255,162,51,.13); }
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; --bg:#f3f2ef; --panel:#ffffff; --raise:#f7f6f3; --line:#e3e1dc; --ink:#17181b; --dim:#5b5f69; --accent:#a35a00; --on-accent:#ffffff; --glow:rgba(255,150,30,.16); }
 }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
-main { max-width:860px; margin:0 auto; padding:28px 18px 60px; }
-h1 { font-size:26px; margin:0 0 4px; overflow-wrap:anywhere; }
-a { color:var(--accent); text-decoration:none; }
-a:hover, a:focus-visible { text-decoration:underline; }
-.dim { color:var(--dim); }
-.small { font-size:14px; }
-.id { font-family:ui-monospace, Consolas, monospace; font-size:14px; }
-.top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:22px; }
-.lang button { background:none; border:1px solid var(--line); color:var(--dim); border-radius:6px; padding:3px 9px; font:inherit; font-size:14px; cursor:pointer; }
-.lang button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); }
-input[type=search] { width:100%; padding:10px 12px; margin:18px 0 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink); font:inherit; }
-ul.list { list-style:none; margin:0; padding:0; }
-ul.list > li { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:13px 16px; margin-bottom:9px; }
-.row { display:flex; justify-content:space-between; gap:14px; align-items:baseline; }
-.row > :first-child { min-width:0; overflow-wrap:anywhere; }
-.name { font-weight:600; font-size:17px; }
-.points { color:var(--accent); font-weight:600; white-space:nowrap; }
-.desc { margin:3px 0 0; overflow-wrap:anywhere; }
-details { margin-top:6px; }
-summary { cursor:pointer; color:var(--dim); font-size:14px; }
-code { display:block; margin-top:5px; padding:8px 10px; background:var(--bg); border-radius:6px; font:13px/1.45 ui-monospace, Consolas, monospace; overflow-wrap:anywhere; }
-.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:13px 16px; margin:16px 0 22px; }
-.box p { margin:0 0 6px; } .box p:last-child { margin:0; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; min-height:100vh; display:flex; flex-direction:column; background:var(--bg) radial-gradient(900px 420px at 50% -120px, var(--glow), transparent 70%) no-repeat; color:var(--ink);
+  font:16px/1.55 "Pretendard Variable", Pretendard, Inter, system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+a { color:inherit; text-decoration:none; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+.wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+.bar { display:flex; align-items:center; justify-content:space-between; gap:12px; height:64px; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; }
+.mark { width:30px; height:30px; border-radius:9px; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; }
+.mark svg { width:17px; height:17px; }
+.lang { display:flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
+.lang button { border:0; background:none; color:var(--dim); font:inherit; font-size:13px; font-weight:600; padding:5px 12px; border-radius:999px; cursor:pointer; }
+.lang button[aria-pressed="true"] { background:var(--raise); color:var(--ink); box-shadow:0 0 0 1px var(--line); }
+main { flex:1; width:100%; padding-top:34px; padding-bottom:80px; }
+header.wrap { width:100%; }
+h1 { margin:0; font-size:clamp(30px, 6vw, 46px); line-height:1.12; letter-spacing:-.03em; font-weight:800; overflow-wrap:anywhere; }
+.lead { margin:12px 0 0; max-width:560px; color:var(--dim); font-size:17px; }
+.stats { display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 0; padding:0; list-style:none; }
+.stats li { min-width:112px; padding:12px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--line); }
+.stats b { display:block; font-size:24px; line-height:1.15; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.stats span { color:var(--dim); font-size:13px; }
+.find { position:relative; margin:30px 0 18px; }
+.find svg { position:absolute; left:16px; top:50%; width:18px; height:18px; margin-top:-9px; color:var(--dim); pointer-events:none; }
+.find input { width:100%; height:52px; padding:0 16px 0 46px; border-radius:14px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:inherit; }
+.find input::placeholder { color:var(--dim); }
+.find input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; margin:0; padding:0; list-style:none; }
+.card { display:flex; gap:14px; align-items:center; height:100%; padding:16px; border-radius:18px; background:var(--panel); border:1px solid var(--line); transition:transform .15s, border-color .15s, background .15s; }
+.card:hover { transform:translateY(-2px); border-color:var(--accent); background:var(--raise); }
+.tile { flex:none; display:grid; place-items:center; width:60px; height:60px; border-radius:16px; color:#fff; font-size:26px; font-weight:800; line-height:1;
+  background:linear-gradient(140deg, hsl(var(--h) 62% 46%), hsl(calc(var(--h) + 42) 68% 30%)); box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
+.tile.big { width:92px; height:92px; border-radius:24px; font-size:42px; }
+.grow { min-width:0; flex:1; }
+.name { display:block; font-weight:700; font-size:17px; line-height:1.3; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.id { font-family:ui-monospace, "SF Mono", Consolas, monospace; font-size:12.5px; color:var(--dim); overflow-wrap:anywhere; }
+.meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:7px; color:var(--dim); font-size:13.5px; }
+.pill { display:inline-flex; align-items:center; gap:5px; padding:2px 9px 2px 7px; border-radius:999px; background:var(--glow); color:var(--accent); font-weight:700; font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pill svg { width:13px; height:13px; }
+.chip { padding:2px 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:13px; overflow-wrap:anywhere; }
+.empty { margin:26px 0 0; padding:34px 20px; border-radius:18px; border:1px dashed var(--line); color:var(--dim); text-align:center; }
+.back { display:inline-flex; align-items:center; gap:6px; margin-bottom:22px; color:var(--dim); font-size:14px; font-weight:600; }
+.back:hover { color:var(--ink); }
+.back svg { width:15px; height:15px; }
+.hero { display:flex; gap:20px; align-items:center; }
+.hero h1 { font-size:clamp(26px, 5vw, 38px); }
+.get { display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px; margin:26px 0 34px; padding:16px 18px; border-radius:18px; background:var(--panel); border:1px solid var(--line); }
+.button { display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:12px; background:var(--accent); color:var(--on-accent); font-weight:700; white-space:nowrap; }
+.button:hover { filter:brightness(1.08); }
+.button svg { width:17px; height:17px; }
+.get p { flex:1; min-width:220px; margin:0; color:var(--dim); font-size:14px; }
+.get code { font-family:ui-monospace, "SF Mono", Consolas, monospace; font-size:13px; color:var(--ink); overflow-wrap:anywhere; }
+h2 { margin:0 0 12px; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+.items { margin:0; padding:0; list-style:none; border-radius:18px; background:var(--panel); border:1px solid var(--line); overflow:hidden; }
+.items > li { display:flex; gap:14px; padding:16px 18px; border-top:1px solid var(--line); }
+.items > li:first-child { border-top:0; }
+.medal { flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--raise); border:1px solid var(--line); color:var(--accent); }
+.medal svg { width:20px; height:20px; }
+.head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.desc { margin:3px 0 0; color:var(--dim); overflow-wrap:anywhere; }
+details { margin-top:8px; }
+summary { display:inline-block; cursor:pointer; color:var(--dim); font-size:13px; font-weight:600; list-style:none; }
+summary::-webkit-details-marker { display:none; }
+summary::before { content:"+ "; } details[open] summary::before { content:"\\2212  "; }
+summary:hover { color:var(--ink); }
+details code { display:block; margin-top:8px; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font:12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; overflow-wrap:anywhere; }
+footer { padding:22px 0 40px; border-top:1px solid var(--line); color:var(--dim); font-size:13px; }
 [hidden] { display:none !important; }
-html[data-lang="ko"] [lang="en"], html[data-lang="en"] [lang="ko"] { display:none; }
+html[data-lang="ko"] .en, html[data-lang="en"] .ko { display:none; }
+@media (max-width:520px) { .hero { align-items:flex-start; } .tile.big { width:68px; height:68px; border-radius:18px; font-size:30px; } .lang button { padding:5px 9px; } }
+@media (prefers-reduced-motion: reduce) { .card { transition:none; } .card:hover { transform:none; } }
 """
+
+ICON = {
+    "trophy": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 14v4M8.5 20h7"/></svg>',
+    "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
+    "down": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+    "left": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>',
+}
 
 SCRIPT = """
 (function () {
   var root = document.documentElement, key = "peel-ach-lang";
   function set(lang) {
     root.dataset.lang = lang;
+    root.lang = lang;
     var buttons = document.querySelectorAll(".lang button");
     for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", String(buttons[i].value === lang));
     var search = document.getElementById("q");
@@ -96,7 +148,23 @@ def esc(value):
 
 def both(ko, en):
     """The same phrase in the two languages of the site; one of them is hidden by CSS."""
-    return f'<span lang="ko">{ko}</span><span lang="en">{en}</span>'
+    return f'<span class="ko" lang="ko">{ko}</span><span class="en" lang="en">{en}</span>'
+
+
+def plural(count, word):
+    return f"{count:,} {word}{'' if count == 1 else 's'}"
+
+
+def tile(data, big=False):
+    """A coloured square with the first character of the title: there is no box art to show."""
+    letter = next((c for c in data["title"] if c.isalnum()), "?").upper()
+    hue = int(data["title_id"], 16) * 47 % 360
+    return f'<span class="tile{" big" if big else ""}" style="--h:{hue}" aria-hidden="true">{esc(letter)}</span>'
+
+
+def pill(points):
+    return (f'<span class="pill">{ICON["trophy"]}{points:,}'
+            f'<span class="ko" lang="ko">점</span><span class="en" lang="en">&nbsp;pts</span></span>')
 
 
 def page(title, body):
@@ -107,58 +175,55 @@ def page(title, body):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
 <title>{esc(title)}</title>
 <style>{STYLE}</style>
 </head>
 <body>
-<main>
-<div class="top">
-<a href="index.html">Peel 3DS · {both("업적 세트", "Achievement sets")}</a>
-<span class="lang"><button type="button" value="ko" aria-pressed="false">한국어</button> <button type="button" value="en" aria-pressed="true">English</button></span>
-</div>
+<header class="wrap bar">
+<a class="brand" href="index.html"><span class="mark">{ICON["trophy"]}</span><span>Peel 3DS {both("업적", "Achievements")}</span></a>
+<div class="lang" role="group" aria-label="Language"><button type="button" value="ko" aria-pressed="false">한국어</button><button type="button" value="en" aria-pressed="true">English</button></div>
+</header>
+<main class="wrap">
 {body}
 </main>
+<footer><div class="wrap">{both("Peel 3DS용 업적 세트 목록입니다. 진행 상황은 기기에만 저장되며 이곳에는 없습니다.", "The achievement sets that exist for Peel 3DS. Progress stays on the device and is not shown here.")}</div></footer>
 <script>{SCRIPT}</script>
 </body>
 </html>
 """
 
 
-def plural(count, word):
-    return f"{count} {word}{'' if count == 1 else 's'}"
-
-
-def count_line(count, points):
-    return both(f"업적 {count}개 · {points}점", f"{plural(count, 'achievement')} · {plural(points, 'point')}")
-
-
 def index_page(sets):
     total = sum(len(data["achievements"]) for data in sets)
-    rows = []
+    points = sum(item["points"] for data in sets for item in data["achievements"])
+    cards = []
     for data in sets:
         items = data["achievements"]
-        points = sum(item["points"] for item in items)
         find = f'{data["title"]} {data["title_id"]}'.lower()
-        rows.append(
-            f'<li data-find="{esc(find)}"><div class="row">'
-            f'<a class="name" href="{esc(data["title_id"])}.html">{esc(data["title"])}</a>'
-            f'<span class="points">{points}</span></div>'
-            f'<div class="dim small"><span class="id">{esc(data["title_id"])}</span> · {count_line(len(items), points)}</div></li>'
+        cards.append(
+            f'<li data-find="{esc(find)}"><a class="card" href="{esc(data["title_id"])}.html">{tile(data)}'
+            f'<span class="grow"><span class="name">{esc(data["title"])}</span>'
+            f'<span class="id">{esc(data["title_id"])}</span>'
+            f'<span class="meta">{both(f"업적 {len(items):,}개", plural(len(items), "achievement"))}'
+            f'{pill(sum(item["points"] for item in items))}</span></span></a></li>'
         )
     if sets:
         listing = (
-            '<input id="q" type="search" autocomplete="off" data-ko="게임 이름이나 타이틀 ID로 찾기" '
-            'data-en="Find by game name or title ID" placeholder="Find by game name or title ID" '
-            'aria-label="Find by game name or title ID">\n'
-            f'<ul class="list" id="games">\n{chr(10).join(rows)}\n</ul>\n'
-            f'<p id="none" class="dim" hidden>{both("찾는 게임이 없습니다.", "No game matches.")}</p>'
+            f'<div class="find">{ICON["search"]}<input id="q" type="search" autocomplete="off" '
+            'data-ko="게임 이름이나 타이틀 ID로 찾기" data-en="Find by game name or title ID" '
+            'placeholder="Find by game name or title ID" aria-label="Find by game name or title ID"></div>\n'
+            f'<ul class="grid" id="games">\n{chr(10).join(cards)}\n</ul>\n'
+            f'<p id="none" class="empty" hidden>{both("찾는 게임이 없습니다.", "No game matches.")}</p>'
         )
     else:
-        listing = f'<p class="dim">{both("아직 올라온 세트가 없습니다.", "There are no sets yet.")}</p>'
+        listing = f'<p class="empty">{both("아직 올라온 세트가 없습니다.", "There are no sets yet.")}</p>'
     body = (
         f'<h1>{both("업적 세트", "Achievement sets")}</h1>\n'
-        f'<p class="dim">{both(f"게임 {len(sets)}개 · 업적 {total}개", f"{plural(len(sets), 'game')} · {plural(total, 'achievement')}")}</p>\n'
-        f'<p class="dim small">{both("Peel 3DS에서 쓸 수 있는 업적 세트 목록입니다. 진행 상황은 기기에만 저장되며 이곳에는 없습니다.", "The achievement sets that exist for Peel 3DS. Progress stays on the device and is not shown here.")}</p>\n'
+        f'<p class="lead">{both("Peel 3DS에서 쓸 수 있는 게임별 업적을 찾아보세요.", "Browse the achievements made for each game on Peel 3DS.")}</p>\n'
+        f'<ul class="stats"><li><b>{len(sets):,}</b>{both("게임", "Games")}</li>'
+        f'<li><b>{total:,}</b>{both("업적", "Achievements")}</li>'
+        f'<li><b>{points:,}</b>{both("점수", "Points")}</li></ul>\n'
         f"{listing}"
     )
     return page("Peel 3DS achievement sets", body)
@@ -166,28 +231,31 @@ def index_page(sets):
 
 def set_page(data):
     items = data["achievements"]
-    points = sum(item["points"] for item in items)
     title_id = esc(data["title_id"])
-    facts = [f'<span class="id">{title_id}</span>', count_line(len(items), points)]
+    chips = [f'<span class="chip">{both(f"업적 {len(items):,}개", plural(len(items), "achievement"))}</span>',
+             pill(sum(item["points"] for item in items))]
     if "revision" in data:
-        facts.append(both(f'{esc(data["revision"])}판', f'revision {esc(data["revision"])}'))
+        chips.append(f'<span class="chip">{both(f"{esc(data["revision"])}판", f"Revision {esc(data["revision"])}")}</span>')
     if data.get("authors"):
         names = esc(", ".join(data["authors"]))
-        facts.append(both(f"만든 사람 {names}", f"by {names}"))
+        chips.append(f'<span class="chip">{both(f"제작 {names}", f"By {names}")}</span>')
     rows = []
     for item in items:
         rows.append(
-            f'<li><div class="row"><span class="name">{esc(item["title"])}</span>'
-            f'<span class="points">{esc(item["points"])}</span></div>'
-            f'<p class="desc dim">{esc(item["description"])}</p>'
-            f'<details><summary>{both("조건식", "Trigger")}</summary><code>{esc(item["trigger"])}</code></details></li>'
+            f'<li><span class="medal">{ICON["trophy"]}</span><div class="grow">'
+            f'<div class="head"><span class="name">{esc(item["title"])}</span>{pill(item["points"])}</div>'
+            f'<p class="desc">{esc(item["description"])}</p>'
+            f'<details><summary>{both("조건식 보기", "Show trigger")}</summary><code>{esc(item["trigger"])}</code></details>'
+            f'</div></li>'
         )
     body = (
-        f'<h1>{esc(data["title"])}</h1>\n'
-        f'<p class="dim small">{" · ".join(facts)}</p>\n'
-        f'<div class="box small"><p><a href="sets/{title_id}.json" download>{title_id}.json</a></p>'
-        f'<p class="dim">{both(f"이 파일을 SD 카드의 <span class=id>{SET_DIR}</span> 에 넣으면 게임을 시작할 때 읽습니다.", f"Put this file in <span class=id>{SET_DIR}</span> on the SD card. It is read when the game starts.")}</p></div>\n'
-        f'<ul class="list">\n{chr(10).join(rows)}\n</ul>'
+        f'<a class="back" href="index.html">{ICON["left"]}{both("모든 게임", "All games")}</a>\n'
+        f'<div class="hero">{tile(data, big=True)}<div class="grow"><h1>{esc(data["title"])}</h1>'
+        f'<div class="id">{title_id}</div><div class="meta">{"".join(chips)}</div></div></div>\n'
+        f'<div class="get"><a class="button" href="sets/{title_id}.json" download>{ICON["down"]}{both("세트 받기", "Download set")}</a>'
+        f'<p>{both(f"받은 파일을 SD 카드의 <code>{SET_DIR}</code> 폴더에 넣으세요. 게임을 시작할 때 읽습니다.", f"Put the file in <code>{SET_DIR}</code> on the SD card. It is read when the game starts.")}</p></div>\n'
+        f'<h2>{both("업적", "Achievements")}</h2>\n'
+        f'<ul class="items">\n{chr(10).join(rows)}\n</ul>'
     )
     return page(f'{data["title"]} · Peel 3DS achievements', body)
 
