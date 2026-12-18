@@ -130,9 +130,10 @@ int main(int argc, char** argv) {
     peel_ach_frame();
     CHECK(peel_ach_next_unlock(&unlock) == 1);
     CHECK(unlock.id == 2);
-    CHECK(unlock.unlocked_count == 3);
+    CHECK(unlock.unlocked_count == 2); /* 1 from the first session, and this one */
     CHECK(peel_ach_next_unlock(&unlock) == 1);
     CHECK(unlock.id == 3);
+    CHECK(unlock.unlocked_count == 3);
     CHECK(peel_ach_next_unlock(&unlock) == 0);
     peel_ach_close();
 
