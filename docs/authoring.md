@@ -13,10 +13,17 @@
 
 ## 1. Find where the game keeps a value
 
-Azahar's cheat search (**Emulation → Cheats → Search**) finds addresses the usual way:
+Start from what is already known about the game: cheat code collections such as
+[CTRPF-AR-CHEAT-CODES](https://github.com/JourneyOver/CTRPF-AR-CHEAT-CODES) and
+[Sharkive](https://github.com/FlagBrew/Sharkive) have a file per title ID, and the address in
+a code for money or lives is the address of that value. Save editors document what lies around
+it. [The notes on Pokémon Ultra Moon](games/ultra-moon.md) show how far that gets.
 
-1. Search for the current value, such as your coin count.
-2. Change the value in the game and search again among the results.
+To look at memory yourself, turn on the RPC server in Azahar's settings and use its
+`dist/scripting/AzaharRPC.py`, which reads the game's memory by address:
+
+1. Read a range and note where the current value, such as your coin count, occurs.
+2. Change the value in the game and look again among those places.
 3. Repeat until a few addresses are left.
 
 Restart the game and check whether the address still holds the value. If it does, use it

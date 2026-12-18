@@ -14,7 +14,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check set structure
-        run: python3 tools/validate.py
+        run: |
+          python3 tools/validate.py
+          python3 tools/validate.py drafts
 
       - name: Site of the sets
         run: |
@@ -40,7 +42,7 @@ jobs:
       - name: Check sets with the engine
         run: |
           shopt -s nullglob
-          ./build/peel-ach-check examples/*.json sets/*.json
+          ./build/peel-ach-check examples/*.json sets/*.json drafts/*.json
 
       - name: Smoke set unlocks by itself
         run: |

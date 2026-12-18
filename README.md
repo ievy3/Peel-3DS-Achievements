@@ -20,6 +20,7 @@ not in a release yet, and there are no sets for real games. The sets are listed 
 | Path | Contents |
 | --- | --- |
 | `sets/` | One achievement set per title |
+| `drafts/` | Sets that have not been tried in the game yet |
 | `examples/` | A made-up set used by the tests and as a template |
 | `engine/` | C++17 library that loads a set and checks it against game memory each frame |
 | `tools/validate.py` | Checks the structure of set files |

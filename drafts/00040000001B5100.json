@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "title_id": "00040000001B5100",
+  "title": "Pokémon Ultra Moon",
+  "revision": 1,
+  "authors": [
+    "ievy3"
+  ],
+  "achievements": [
+    {
+      "id": 1,
+      "title": "Z-Power",
+      "description": "Be able to use Z-Moves.",
+      "points": 5,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xN00000f68=1"
+    },
+    {
+      "id": 2,
+      "title": "Beyond Evolution",
+      "description": "Be able to use Mega Evolution.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xM00000f68=1"
+    },
+    {
+      "id": 3,
+      "title": "Official Pokémon Trainer",
+      "description": "Have the \"Official Pokémon Trainer\" stamp in your Trainer Passport.",
+      "points": 5,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xQ000038ec=1"
+    },
+    {
+      "id": 4,
+      "title": "Melemele Trial Completion",
+      "description": "Have the \"Melemele Trial Completion\" stamp in your Trainer Passport.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xR000038ec=1"
+    },
+    {
+      "id": 5,
+      "title": "Akala Trial Completion",
+      "description": "Have the \"Akala Trial Completion\" stamp in your Trainer Passport.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xS000038ec=1"
+    },
+    {
+      "id": 6,
+      "title": "Ula'ula Trial Completion",
+      "description": "Have the \"Ula'ula Trial Completion\" stamp in your Trainer Passport.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xT000038ec=1"
+    },
+    {
+      "id": 7,
+      "title": "Poni Trial Completion",
+      "description": "Have the \"Poni Trial Completion\" stamp in your Trainer Passport.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xM000038ed=1"
+    },
+    {
+      "id": 8,
+      "title": "Island Challenge Completion",
+      "description": "Have the \"Island Challenge Completion\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xN000038ed=1"
+    },
+    {
+      "id": 9,
+      "title": "Melemele Pokédex Completion",
+      "description": "Have the \"Melemele Pokédex Completion\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xO000038ed=1"
+    },
+    {
+      "id": 10,
+      "title": "Akala Pokédex Completion",
+      "description": "Have the \"Akala Pokédex Completion\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xP000038ed=1"
+    },
+    {
+      "id": 11,
+      "title": "Ula'ula Pokédex Completion",
+      "description": "Have the \"Ula'ula Pokédex Completion\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xQ000038ed=1"
+    },
+    {
+      "id": 12,
+      "title": "Poni Pokédex Completion",
+      "description": "Have the \"Poni Pokédex Completion\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xR000038ed=1"
+    },
+    {
+      "id": 13,
+      "title": "Alola Pokédex Completion",
+      "description": "Have the \"Alola Pokédex Completion\" stamp in your Trainer Passport.",
+      "points": 50,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xS000038ed=1"
+    },
+    {
+      "id": 14,
+      "title": "50 Consecutive Single Battle Wins",
+      "description": "Have the \"50 Consecutive Single Battle Wins\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xT000038ed=1"
+    },
+    {
+      "id": 15,
+      "title": "50 Consecutive Double Battle Wins",
+      "description": "Have the \"50 Consecutive Double Battle Wins\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xM000038ee=1"
+    },
+    {
+      "id": 16,
+      "title": "50 Consecutive Multi Battle Wins",
+      "description": "Have the \"50 Consecutive Multi Battle Wins\" stamp in your Trainer Passport.",
+      "points": 25,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xN000038ee=1"
+    },
+    {
+      "id": 17,
+      "title": "Poké Finder Pro",
+      "description": "Have the \"Poké Finder Pro\" stamp in your Trainer Passport.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xO000038ee=1"
+    },
+    {
+      "id": 18,
+      "title": "Pocket Money",
+      "description": "Hold 100,000 Poké Dollars.",
+      "points": 5,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_Q:0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_M:0xX000038e8>=100000"
+    },
+    {
+      "id": 19,
+      "title": "Millionaire",
+      "description": "Hold 1,000,000 Poké Dollars.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_Q:0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_M:0xX000038e8>=1000000"
+    },
+    {
+      "id": 20,
+      "title": "Battle Points",
+      "description": "Hold 100 BP.",
+      "points": 10,
+      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_Q:0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_M:0xX00003a00>=100"
+    }
+  ]
+}
