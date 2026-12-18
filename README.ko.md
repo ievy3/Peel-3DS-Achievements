@@ -1,0 +1,42 @@
+<p align="center"><a href="README.md">English</a> · <strong>한국어</strong></p>
+
+# Peel 3DS Achievements
+
+[Peel 3DS](https://github.com/ievy3/Peel-3DS)용 업적 세트와, 이를 판정하는 엔진입니다.
+
+RetroAchievements가 닌텐도 3DS를 지원하지 않기 때문에, 계정과 서버 없이 기기 안에서만
+동작하는 업적을 제공합니다. 조건식은 RetroAchievements와 같은 문법을 씁니다
+([rcheevos](https://github.com/RetroAchievements/rcheevos) 라이브러리 사용). 나중에
+RetroAchievements가 3DS를 지원하면 세트를 옮겨 갈 수 있게 하기 위해서입니다.
+
+**상태: 초기 작업 중.** 엔진은 빌드되고 테스트를 통과하지만, 아직 Peel 3DS에 연결되지
+않았고 실제 게임용 세트도 없습니다.
+
+## 구성
+
+| 경로 | 내용 |
+| --- | --- |
+| `sets/` | 게임(타이틀)별 업적 세트 |
+| `examples/` | 테스트와 양식으로 쓰는 가상의 세트 |
+| `engine/` | 세트를 읽어 프레임마다 게임 메모리와 대조하는 C++17 라이브러리 |
+| `tools/validate.py` | 세트 파일의 구조 검사 |
+| `docs/format.md` | 세트 파일 형식 (영문) |
+| `docs/authoring.md` | 세트 제작 방법 초안 (영문) |
+
+## 엔진 빌드
+
+CMake 3.16 이상과 C++17 컴파일러가 필요합니다. rcheevos와 nlohmann/json은 구성 단계에서
+자동으로 내려받습니다.
+
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+## 아직 없는 것
+
+- Peel 3DS 코어의 연결 지점과 프런트엔드의 알림 및 목록 화면
+- 앱에서 이 저장소의 세트를 내려받는 기능
+- 리더보드, 계정, 온라인 비교
+- 라이선스. 저장소를 공개하기 전에 정할 예정입니다.

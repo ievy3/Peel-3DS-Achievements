@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "title_id": "0004000000FFFF00",
+  "title": "Example Game",
+  "revision": 1,
+  "authors": ["ievy3"],
+  "achievements": [
+    {
+      "id": 1,
+      "title": "First Steps",
+      "description": "Finish the tutorial.",
+      "points": 5,
+      "trigger": "d0xH08012340=0_0xH08012340=1"
+    },
+    {
+      "id": 2,
+      "title": "Collector",
+      "description": "Hold 100 coins at once.",
+      "points": 10,
+      "trigger": "M:0xX08012344>=100"
+    },
+    {
+      "id": 3,
+      "title": "Level Five",
+      "description": "Reach level 5 with the lead character.",
+      "points": 10,
+      "trigger": "I:0xX08012350_0xH00000010=5"
+    }
+  ]
+}
