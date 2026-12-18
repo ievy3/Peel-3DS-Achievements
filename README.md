@@ -10,8 +10,10 @@ that work entirely on the device: no account, no server. Triggers use the same s
 RetroAchievements (through its [rcheevos](https://github.com/RetroAchievements/rcheevos)
 library), which keeps the door open to moving sets over if 3DS support arrives there.
 
-**Status: early work.** The engine builds and passes its tests, but it is not connected to
-Peel 3DS yet and there are no sets for real games.
+**Status: early work.** The engine builds and passes its tests. Peel 3DS uses it on its
+`achievements` branch (a notice on unlock and an Achievements tab in the pause menu), which is
+not in a release yet, and there are no sets for real games. The sets are listed at
+<https://ievy3.github.io/Peel-3DS-Achievements/>.
 
 ## What is here
 
@@ -61,7 +63,7 @@ The engine never writes to game memory.
 
 ## Not here yet
 
-- The hook in the Peel 3DS core and the notification and list screens in its frontend
+- A released Peel 3DS with achievements: the hook and the screens are on a branch
 - Downloading sets from this repository in the app
 - Leaderboards, accounts or any online comparison
 

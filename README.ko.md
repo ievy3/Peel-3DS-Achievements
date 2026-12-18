@@ -9,8 +9,10 @@ RetroAchievements가 닌텐도 3DS를 지원하지 않기 때문에, 계정과 �
 ([rcheevos](https://github.com/RetroAchievements/rcheevos) 라이브러리 사용). 나중에
 RetroAchievements가 3DS를 지원하면 세트를 옮겨 갈 수 있게 하기 위해서입니다.
 
-**상태: 초기 작업 중.** 엔진은 빌드되고 테스트를 통과하지만, 아직 Peel 3DS에 연결되지
-않았고 실제 게임용 세트도 없습니다.
+**상태: 초기 작업 중.** 엔진은 빌드되고 테스트를 통과합니다. Peel 3DS는 `achievements`
+브랜치에서 이 엔진을 씁니다(달성 알림과 일시정지 메뉴의 업적 탭). 아직 릴리스에는 들어 있지
+않고, 실제 게임용 세트도 없습니다. 세트 목록은
+<https://ievy3.github.io/Peel-3DS-Achievements/>에서 볼 수 있습니다.
 
 ## 구성
 
@@ -36,7 +38,7 @@ ctest --test-dir build --output-on-failure
 
 ## 아직 없는 것
 
-- Peel 3DS 코어의 연결 지점과 프런트엔드의 알림 및 목록 화면
+- 업적이 들어간 Peel 3DS 릴리스: 연결 지점과 화면은 아직 브랜치에 있습니다
 - 앱에서 이 저장소의 세트를 내려받는 기능
 - 리더보드, 계정, 온라인 비교
 

@@ -46,8 +46,10 @@ python3 tools/validate.py
 ## 4. Test it
 
 Check each achievement both ways: that it unlocks when it should, and that it stays locked
-when you get close without meeting the condition. Until the app can load a local set file,
-the only automated check is the trigger parse done by `peel-ach-check`.
+when you get close without meeting the condition. The development build of
+Peel 3DS (branch `achievements`, not in a release) reads
+`/data/peel/achievements/sets/<TITLE_ID>.json` when the game starts. Without it, the only
+automated check is the trigger parse done by `peel-ach-check`.
 
 ## Good practice
 
