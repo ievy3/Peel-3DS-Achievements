@@ -10,10 +10,13 @@ expressions in depth; the engine's `peel-ach-check` tool does that.
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 FORMAT_VERSION = 1
 MAX_TITLE = 64
+MAX_AUTHORS = 16
+MAX_REVISION = 0x7FFFFFFF
 MAX_DESCRIPTION = 255
 MAX_POINTS = 100
 MAX_ACHIEVEMENTS = 500
@@ -32,18 +35,36 @@ def is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def check_text(problems, where, name, value, limit):
+BIDI_CONTROLS = set(range(0x202A, 0x202F)) | set(range(0x2066, 0x206A))
+
+
+def text_problem(value, limit):
+    """What is wrong with a piece of text that is shown to people, or None."""
     if not isinstance(value, str) or not value.strip():
-        problems.append(f"{where}: \"{name}\" must be a non-empty string")
-    elif len(value) > limit:
-        problems.append(f"{where}: \"{name}\" is longer than {limit} characters")
+        return "must be a non-empty string"
+    if len(value) > limit:
+        return f"is longer than {limit} characters"
+    visible = False
+    for character in value:
+        category = unicodedata.category(character)
+        if category in ("Cc", "Cs", "Zl", "Zp") or ord(character) in BIDI_CONTROLS:
+            return f"contains a character that cannot be shown (U+{ord(character):04X})"
+        if category != "Cf" and not character.isspace():
+            visible = True
+    return None if visible else "has nothing visible in it"
+
+
+def check_text(problems, where, name, value, limit):
+    problem = text_problem(value, limit)
+    if problem:
+        problems.append(f"{where}: \"{name}\" {problem}")
 
 
 def check_set(path):
     """Returns a list of problems found in one file. Empty means the file is valid."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    except (OSError, ValueError, RecursionError) as error:  # ValueError covers bad JSON and bad UTF-8
         return [f"cannot read as JSON: {error}"]
 
     if not isinstance(data, dict):
@@ -60,7 +81,7 @@ def check_set(path):
 
     title_id = data.get("title_id")
     if "title_id" in data:
-        if not isinstance(title_id, str) or not TITLE_ID_RE.match(title_id):
+        if not isinstance(title_id, str) or not TITLE_ID_RE.fullmatch(title_id):
             problems.append("\"title_id\" must be 16 upper-case hexadecimal digits")
         elif path.stem != title_id:
             problems.append(f"file name must be {title_id}.json to match \"title_id\"")
@@ -68,15 +89,16 @@ def check_set(path):
     if "title" in data:
         check_text(problems, "set", "title", data["title"], MAX_TITLE)
 
-    if "revision" in data and (not is_int(data["revision"]) or data["revision"] < 1):
+    if "revision" in data and (not is_int(data["revision"]) or not 1 <= data["revision"] <= MAX_REVISION):
         problems.append("\"revision\" must be a whole number of 1 or more")
 
     if "authors" in data:
         authors = data["authors"]
-        if not isinstance(authors, list) or not all(
-            isinstance(author, str) and author.strip() for author in authors
-        ):
-            problems.append("\"authors\" must be a list of non-empty strings")
+        if not isinstance(authors, list) or len(authors) > MAX_AUTHORS:
+            problems.append(f"\"authors\" must be a list of at most {MAX_AUTHORS} names")
+        else:
+            for author in authors:
+                check_text(problems, "set", "authors", author, MAX_TITLE)
 
     achievements = data.get("achievements")
     if "achievements" in data:
@@ -129,7 +151,7 @@ def check_achievements(achievements):
             trigger = achievement["trigger"]
             if not isinstance(trigger, str) or not trigger:
                 problems.append(f"{where}: \"trigger\" must be a non-empty string")
-            elif not TRIGGER_RE.match(trigger):
+            elif not TRIGGER_RE.fullmatch(trigger):
                 problems.append(f"{where}: \"trigger\" contains characters a trigger cannot have")
 
     return problems

@@ -12,8 +12,8 @@ Standard library only. Every string from a set is escaped before it reaches a pa
 
 import html
 import json
-import shutil
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -94,6 +94,7 @@ summary:hover { color:var(--ink); }
 details code { display:block; margin-top:8px; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font:12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; overflow-wrap:anywhere; }
 footer { padding:22px 0 40px; border-top:1px solid var(--line); color:var(--dim); font-size:13px; }
 [hidden] { display:none !important; }
+html:not(.js) .lang, html:not(.js) .find { display:none; }
 html[data-lang="ko"] .en, html[data-lang="en"] .ko { display:none; }
 @media (max-width:520px) { .hero { align-items:flex-start; } .tile.big { width:68px; height:68px; border-radius:18px; font-size:30px; } .lang button { padding:5px 9px; } }
 @media (prefers-reduced-motion: reduce) { .card { transition:none; } .card:hover { transform:none; } }
@@ -109,6 +110,7 @@ ICON = {
 SCRIPT = """
 (function () {
   var root = document.documentElement, key = "peel-ach-lang";
+  root.classList.add("js");
   function set(lang) {
     root.dataset.lang = lang;
     root.lang = lang;
@@ -127,8 +129,8 @@ SCRIPT = """
     try { localStorage.setItem(key, button.value); } catch (e) {}
   });
   var search = document.getElementById("q");
-  if (search) search.addEventListener("input", function () {
-    var words = search.value.toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
+  function filter() {
+    var words = search.value.normalize("NFKC").toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
     var items = document.querySelectorAll("#games > li");
     for (var i = 0; i < items.length; i++) {
       var text = items[i].dataset.find, hit = true;
@@ -137,7 +139,13 @@ SCRIPT = """
       if (hit) shown++;
     }
     document.getElementById("none").hidden = shown > 0;
-  });
+  }
+  if (search) {
+    search.addEventListener("input", filter);
+    // The browser may bring back what was typed when the page is shown again.
+    window.addEventListener("pageshow", filter);
+    filter();
+  }
 })();
 """
 
@@ -200,7 +208,7 @@ def index_page(sets):
     cards = []
     for data in sets:
         items = data["achievements"]
-        find = f'{data["title"]} {data["title_id"]}'.lower()
+        find = unicodedata.normalize("NFKC", f'{data["title"]} {data["title_id"]}').lower()
         cards.append(
             f'<li data-find="{esc(find)}"><a class="card" href="{esc(data["title_id"])}.html">{tile(data)}'
             f'<span class="grow"><span class="name">{esc(data["title"])}</span>'
@@ -270,8 +278,11 @@ def collect(paths):
             files.append(path)
         else:
             sys.exit(f"{path}: no such file or directory")
-    sets, seen, failed = [], {}, False
+    sets, seen, failed, done = [], {}, False, set()
     for path in files:
+        if path.resolve() in done:  # named twice
+            continue
+        done.add(path.resolve())
         problems = validate.check_set(path)
         if not problems:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -285,7 +296,13 @@ def collect(paths):
             print(f"{path}: {problem}", file=sys.stderr)
     if failed:
         sys.exit(1)
-    return sorted(sets, key=lambda pair: (pair[1]["title"].casefold(), pair[1]["title_id"]))
+    return sorted(sets, key=lambda pair: (sort_key(pair[1]["title"]), pair[1]["title_id"]))
+
+
+def sort_key(title):
+    """Letters and digits only, so that a leading space or bracket does not move a game to the top."""
+    text = unicodedata.normalize("NFKC", title).casefold()
+    return "".join(c for c in text if c.isalnum()) or text
 
 
 def main(argv):
@@ -294,15 +311,17 @@ def main(argv):
     out = Path(argv[1])
     root = Path(__file__).resolve().parent.parent
     sets = collect([Path(arg) for arg in argv[2:]] or [root / "sets"])
-    if out.exists() and any(out.iterdir()):
-        sys.exit(f"{out}: is not empty")
-    (out / "sets").mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(index_page([data for _, data in sets]), encoding="utf-8", newline="\n")
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        sys.exit(f"{out}: is not an empty directory")
+    # Everything is made before anything is written, so that a failure leaves no half a site.
+    files = {"index.html": index_page([data for _, data in sets]).encode("utf-8"),
+             ".nojekyll": b""}  # GitHub Pages would otherwise run the files through Jekyll
     for path, data in sets:
-        (out / f'{data["title_id"]}.html').write_text(set_page(data), encoding="utf-8", newline="\n")
-        shutil.copyfile(path, out / "sets" / f'{data["title_id"]}.json')
-    # GitHub Pages would otherwise run the files through Jekyll.
-    (out / ".nojekyll").write_text("", encoding="utf-8")
+        files[f'{data["title_id"]}.html'] = set_page(data).encode("utf-8")
+        files[f'sets/{data["title_id"]}.json'] = path.read_bytes()
+    (out / "sets").mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        (out / name).write_bytes(content)
     print(f"{out}: {len(sets)} set(s), {sum(len(d['achievements']) for _, d in sets)} achievement(s)")
     return 0
 

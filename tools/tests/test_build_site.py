@@ -12,7 +12,7 @@ TOOLS = Path(__file__).resolve().parent.parent
 HOSTILE = {
     "format": 1,
     "title_id": "00040000000BAD00",
-    "title": "<script>alert(1)</script> & \"Q\" 'q'",
+    "title": "<script>alert(1)</script> & x\" onmouseover=\"alert(3) 'q'",
     "authors": ["a<b>", "c\"d"],
     "achievements": [
         {"id": 1, "title": "<img src=x onerror=alert(1)>", "description": "</p></li><script>alert(2)</script>",
@@ -64,6 +64,7 @@ def main():
                 assert (out / link).is_file(), (name, link)
         index = (out / "index.html").read_text(encoding="utf-8")
         assert "Example Game" in index and "&lt;script&gt;alert(1)&lt;/script&gt;" in index
+        assert 'x&quot; onmouseover=&quot;alert(3)' in index
         page = (out / "00040000000BAD00.html").read_text(encoding="utf-8")
         assert "0xH08012340&lt;5_0xX08012344&gt;=100" in page and "a&lt;b&gt;" in page
 
@@ -78,6 +79,16 @@ def main():
         (bad / "0004000000FFFF00.json").write_text('{"format": 1}', encoding="utf-8")
         run = build(tmp / "site2", bad)
         assert run.returncode == 1 and "missing" in run.stderr and not (tmp / "site2").exists(), run.stderr
+        assert build(tmp / "site4", source, source / "00040000000BAD00.json").returncode == 0   # the same file twice is one set
+        (tmp / "file").write_text("x", encoding="utf-8")
+        assert build(tmp / "file", source).returncode == 1
+        for number, (key, value) in enumerate([("title", "\u200b"), ("title", "a\u202eb"), ("authors", ["\ud800x"]),
+                                              ("title_id", "00040000000BAD00\n"), ("revision", 2 ** 40), ("authors", ["a" * 65])]):
+            case = tmp / f"case{number}"
+            case.mkdir()
+            (case / "00040000000BAD00.json").write_text(json.dumps({**HOSTILE, key: value}), encoding="utf-8")
+            run = build(tmp / f"out{number}", case)
+            assert run.returncode == 1 and "Traceback" not in run.stderr and not (tmp / f"out{number}").exists(), (key, run.stderr)
         twice = tmp / "twice"
         twice.mkdir()
         (twice / "0004000000FFFF00.json").write_text((TOOLS.parent / "examples/0004000000FFFF00.json").read_text(encoding="utf-8"), encoding="utf-8")

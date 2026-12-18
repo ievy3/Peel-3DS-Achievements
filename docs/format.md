@@ -31,7 +31,7 @@ is named after the title ID: `sets/0004000000030800.json`.
 | `title` | yes | Name of the game, up to 64 characters. |
 | `achievements` | yes | The achievements, at least one and at most 500. |
 | `revision` | no | Whole number, starting at 1. Raise it whenever the set changes. |
-| `authors` | no | Names of the people who made the set. |
+| `authors` | no | Names of the people who made the set: at most 16, each up to 64 characters. |
 
 Each region of a game has its own title ID, and usually its own memory layout, so each needs
 its own file.
