@@ -61,7 +61,9 @@ endif()
 
 add_library(peel_achievements STATIC
     engine/include/peel/achievements.h
+    engine/include/peel/achievements_c.h
     engine/src/achievements.cpp
+    engine/src/achievements_c.cpp
 )
 target_include_directories(peel_achievements PUBLIC engine/include)
 target_link_libraries(peel_achievements PRIVATE rcheevos nlohmann_json::nlohmann_json)
@@ -83,4 +85,10 @@ if (PEEL_ACH_BUILD_TESTS)
     target_link_libraries(engine_test PRIVATE peel_achievements)
     add_test(NAME engine_test
         COMMAND engine_test ${CMAKE_CURRENT_SOURCE_DIR}/examples/0004000000FFFF00.json)
+
+    add_executable(c_api_test engine/tests/c_api_test.c)
+    target_link_libraries(c_api_test PRIVATE peel_achievements)
+    add_test(NAME c_api_test
+        COMMAND c_api_test ${CMAKE_CURRENT_SOURCE_DIR}/examples/0004000000FFFF00.json
+                ${CMAKE_CURRENT_BINARY_DIR})
 endif()

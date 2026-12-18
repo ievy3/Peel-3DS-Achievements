@@ -1,0 +1,72 @@
+/* C interface of the Peel 3DS achievement engine, for a frontend that runs one game at a time.
+ *
+ * Every function is to be called on the thread that runs the emulator, between frames. None of
+ * them throws. Typical use:
+ *
+ *     peel_ach_open("sets/0004000000030800.json", "save/0004000000030800.json", read_memory);
+ *     for each frame {
+ *         run the emulator for one frame;
+ *         peel_ach_frame();
+ *         struct peel_ach_unlock unlock = { sizeof unlock };
+ *         while (peel_ach_next_unlock(&unlock)) show a notice;
+ *     }
+ *     peel_ach_close();
+ */
+
+#ifndef PEEL_ACHIEVEMENTS_C_H
+#define PEEL_ACHIEVEMENTS_C_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+enum peel_ach_status {
+    PEEL_ACH_OK = 0,
+    PEEL_ACH_NO_SET = 1,       /* there is no set file: this title has no achievements */
+    PEEL_ACH_BAD_SET = 2,      /* the set file is there but can not be used */
+    PEEL_ACH_BAD_ARGUMENT = 3
+};
+
+/* Copies `size` bytes of game memory at `address`, a virtual address of the application
+ * process, to `out`. Unmapped bytes are to be written as 0. Returns 0 if `out` was filled. */
+typedef int (*peel_ach_read_fn)(uint32_t address, void* out, uint32_t size);
+
+/* Starts with its size, set by the caller to sizeof(its own struct), so that fields can be
+ * added at the end later. Text is UTF-8, cut at a character boundary if it does not fit. */
+struct peel_ach_unlock {
+    uint32_t size;
+    uint32_t id;
+    uint32_t points;
+    uint32_t unlocked_count; /* achievements of this title unlocked so far, this one included */
+    uint32_t total_count;
+    char title[128];
+    char description[256];
+};
+
+/* Loads the set at `set_path` and what the player already unlocked from `progress_path`, which
+ * does not have to exist yet. Closes whatever was open. A progress file that can not be read is
+ * renamed to "<progress_path>.damaged" and the title starts with nothing unlocked. */
+int peel_ach_open(const char* set_path, const char* progress_path, peel_ach_read_fn read);
+
+/* Checks every locked achievement once. Each unlock is written to the progress file before
+ * this returns. Does nothing if no set is open. */
+void peel_ach_frame(void);
+
+/* Takes the oldest unlock nobody has been told about yet. Returns 1 and fills `out`, or 0. */
+int peel_ach_next_unlock(struct peel_ach_unlock* out);
+
+/* Call after a savestate was loaded or the game was reset. Unlocks are kept. */
+void peel_ach_reset(void);
+
+void peel_ach_close(void);
+
+/* Why the last peel_ach_open failed, or "". Valid until the next call into this interface. */
+const char* peel_ach_last_error(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
