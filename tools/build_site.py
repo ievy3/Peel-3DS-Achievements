@@ -4,8 +4,9 @@
 Usage: build_site.py OUT_DIR [SET_FILE_OR_DIR ...]   (defaults to sets/)
 
 One page lists the games, one page per game lists its achievements, and the set files are
-copied next to them so that they can be downloaded. The site shows what exists; it knows
-nothing about anybody's progress. Files that validate.py rejects stop the build.
+copied next to them so that they can be downloaded. index.json lists the same sets for the
+app (docs/format.md). The site shows what exists; it knows nothing about anybody's progress.
+Files that validate.py rejects stop the build.
 
 Standard library only. Every string from a set is escaped before it reaches a page. The
 pictures are drawn here as SVG, except the files in site-assets/.
@@ -390,13 +391,13 @@ def how(sets):
     steps = (
         ("down", both("세트 받기", "Download a set"), first),
         ("card", both("기기에 넣기", "Copy it to the device"),
-         both(f"파일을 기기의 <code>{SET_DIR}</code> 폴더에 넣습니다. 폴더가 없으면 만듭니다.", f"Put the file in <code>{SET_DIR}</code> on the device. Make the folder if it is missing.")),
+         both(f"파일을 기기의 <code>{SET_DIR}</code> 폴더에 넣습니다. 폴더가 없으면 만듭니다. 개발 빌드에서는 게임 목록의 관리 → 업적 세트에서 세트를 바로 받을 수도 있습니다.", f"Put the file in <code>{SET_DIR}</code> on the device. Make the folder if it is missing. The development build can also fetch a set itself, from a game's tools in the library.")),
         ("play", both("플레이하기", "Play"),
          both("조건을 채우면 알림이 뜨고, 일시정지 메뉴의 업적 탭에서 목록을 볼 수 있습니다.", "A notice appears when you unlock one, and the Achievements tab of the pause menu shows the list.")),
     )
     rows = "".join(f'<li><span class="ico">{ICON[name]}</span><b>{title}</b><p>{text}</p></li>' for name, title, text in steps)
     return (f'<section class="block wrap" id="how"><h2>{both("사용법", "How it works")}</h2>'
-            f'<p class="sub">{both("계정도, 로그인도, 온라인 연결도 필요 없습니다. 아직 Peel 3DS 정식 릴리스에는 들어 있지 않은 기능입니다.", "No account, no sign-in, nothing online. Not in a released Peel 3DS yet.")}</p>'
+            f'<p class="sub">{both("계정도, 로그인도 필요 없고, 플레이할 때는 온라인 연결도 필요 없습니다. 아직 Peel 3DS 정식 릴리스에는 들어 있지 않은 기능입니다.", "No account, no sign-in, and nothing online while you play. Not in a released Peel 3DS yet.")}</p>'
             f'<ol class="steps">{rows}</ol></section>\n')
 
 
@@ -468,12 +469,24 @@ def set_page(data):
         f'<div class="game" style="--h:{hue(data)}">{tile(data, big=True)}<div class="grow"><h1>{esc(data["title"])}</h1>'
         f'<div class="id">{title_id}</div><div class="meta">{"".join(chips)}</div></div></div>\n'
         f'<div class="get"><a class="button main" href="sets/{title_id}.json" download>{ICON["down"]}{both("세트 받기", "Download set")}</a>'
-        f'<p>{both(f"받은 파일을 기기의 <code>{SET_DIR}</code> 폴더에 넣으세요. 게임을 시작할 때 읽습니다. 아직 Peel 3DS 정식 릴리스에는 들어 있지 않은 기능입니다.", f"Put the file in <code>{SET_DIR}</code> on the device. It is read when the game starts. Not in a released Peel 3DS yet.")}</p></div>\n'
+        f'<p>{both(f"받은 파일을 기기의 <code>{SET_DIR}</code> 폴더에 넣으세요. 게임을 시작할 때 읽습니다. 개발 빌드에서는 게임 목록의 관리 → 업적 세트에서 바로 받을 수도 있습니다. 아직 Peel 3DS 정식 릴리스에는 들어 있지 않은 기능입니다.", f"Put the file in <code>{SET_DIR}</code> on the device. It is read when the game starts. The development build can also fetch it from the game's tools in the library. Not in a released Peel 3DS yet.")}</p></div>\n'
         f'<div class="listhead"><h2>{both("업적", "Achievements")}</h2>{tiers()}</div>\n'
         f'<ul class="items">\n{chr(10).join(rows)}\n</ul></div>'
     )
     return page(f'{data["title"]} · Peel 3DS achievements', body)
 
+
+def index_json(sets):
+    """The list the app reads to find the set of a game. Takes (set, bytes of its file as served) pairs."""
+    entries = []
+    for data, content in sets:
+        items = data["achievements"]
+        entries.append({"title_id": data["title_id"], "title": data["title"], "revision": data.get("revision", 1),
+                        "achievements": len(items), "points": sum(item["points"] for item in items),
+                        "file": f'sets/{data["title_id"]}.json', "size": len(content),
+                        "sha256": hashlib.sha256(content).hexdigest()})
+    entries.sort(key=lambda entry: entry["title_id"])
+    return json.dumps({"format": 1, "sets": entries}, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def collect(paths):
@@ -524,9 +537,12 @@ def main(argv):
     # Everything is made before anything is written, so that a failure leaves no half a site.
     files = {"index.html": index_page([data for _, data in sets]).encode("utf-8"),
              ".nojekyll": b""}  # GitHub Pages would otherwise run the files through Jekyll
+    listed = []
     for path, data in sets:
         files[f'{data["title_id"]}.html'] = set_page(data).encode("utf-8")
-        files[f'sets/{data["title_id"]}.json'] = path.read_bytes()
+        files[f'sets/{data["title_id"]}.json'] = content = path.read_bytes()
+        listed.append((data, content))
+    files["index.json"] = index_json(listed).encode("utf-8")
     files["assets/favicon.svg"] = LOGO.encode("utf-8")
     for asset in sorted(ASSETS.iterdir()):
         if asset.suffix == ".md":

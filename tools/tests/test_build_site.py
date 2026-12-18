@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Checks build_site.py: what it writes, that set text can not become markup, and what it refuses."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -55,9 +56,24 @@ def main():
                         + ["assets/favicon.svg"])
         assert assets and [n for n in names if n.startswith("assets/")] == assets, names
         assert [n for n in names if not n.startswith("assets/")] == [
-            ".nojekyll", "00040000000BAD00.html", "0004000000FFFF00.html", "index.html",
+            ".nojekyll", "00040000000BAD00.html", "0004000000FFFF00.html", "index.html", "index.json",
             "sets/00040000000BAD00.json", "sets/0004000000FFFF00.json"], names
         assert json.loads((out / "sets/00040000000BAD00.json").read_text(encoding="utf-8")) == HOSTILE
+        # The list for the app: sorted by title ID, and the size and hash are those of the file next to it.
+        listing = json.loads((out / "index.json").read_bytes().decode("utf-8"))
+        assert set(listing) == {"format", "sets"} and listing["format"] == 1, listing
+        assert [entry["title_id"] for entry in listing["sets"]] == ["00040000000BAD00", "0004000000FFFF00"], listing
+        for entry in listing["sets"]:
+            assert set(entry) == {"title_id", "title", "revision", "achievements", "points", "file", "size", "sha256"}, entry
+            assert entry["file"] == f'sets/{entry["title_id"]}.json', entry
+            served = (out / entry["file"]).read_bytes()
+            assert entry["size"] == len(served) and entry["sha256"] == hashlib.sha256(served).hexdigest(), entry
+            stored = json.loads(served.decode("utf-8"))
+            assert entry["title"] == stored["title"] and entry["revision"] == stored.get("revision", 1), entry
+            assert entry["achievements"] == len(stored["achievements"]), entry
+            assert entry["points"] == sum(item["points"] for item in stored["achievements"]), entry
+        assert listing["sets"][0]["title"] == HOSTILE["title"] and listing["sets"][0]["revision"] == 1
+        assert (listing["sets"][0]["achievements"], listing["sets"][0]["points"]) == (1, 5), listing
         for name in names:
             if not name.endswith(".html"):
                 continue
@@ -92,6 +108,16 @@ def main():
         assert run.returncode == 1 and not empty.exists(), run.stderr
         (tmp / "none").mkdir()
         assert build(empty, tmp / "none").returncode == 0 and "no sets yet" in (empty / "index.html").read_text(encoding="utf-8")
+        assert json.loads((empty / "index.json").read_bytes().decode("utf-8")) == {"format": 1, "sets": []}
+        # A file that is not written the way json.dumps writes it is listed with its own bytes, and its revision.
+        raw = tmp / "raw"
+        raw.mkdir()
+        (raw / "00040000000BAD00.json").write_bytes(json.dumps({**HOSTILE, "title": "가 나", "revision": 7}, indent=2, ensure_ascii=False).encode("utf-8") + b"\r\n")
+        assert build(tmp / "site5", raw).returncode == 0
+        entry, = json.loads((tmp / "site5/index.json").read_bytes().decode("utf-8"))["sets"]
+        served = (tmp / "site5" / entry["file"]).read_bytes()
+        assert served == (raw / "00040000000BAD00.json").read_bytes() and (entry["title"], entry["revision"]) == ("가 나", 7), entry
+        assert entry["size"] == len(served) and entry["sha256"] == hashlib.sha256(served).hexdigest(), entry
         bad = tmp / "bad"
         bad.mkdir()
         (bad / "0004000000FFFF00.json").write_text('{"format": 1}', encoding="utf-8")

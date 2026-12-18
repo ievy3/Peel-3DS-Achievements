@@ -87,6 +87,37 @@ python3 tools/validate.py            # structure of every file in sets/ and exam
 
 Both run on every push and pull request.
 
+## The list of sets (`index.json`)
+
+`tools/build_site.py` writes `index.json` at the root of the site, from the files in `sets/`
+only. The development build of Peel 3DS reads it to find the set of a game; nothing in this
+repository reads it.
+
+```json
+{
+  "format": 1,
+  "sets": [
+    {
+      "title_id": "0004000000FFFF00",
+      "title": "Example Game",
+      "revision": 1,
+      "achievements": 3,
+      "points": 25,
+      "file": "sets/0004000000FFFF00.json",
+      "size": 663,
+      "sha256": "<64 hexadecimal digits, lower case>"
+    }
+  ]
+}
+```
+
+Entries are sorted by `title_id`, and `"sets"` is empty when there are none. `revision` is 1
+for a set that has none. `achievements` is their number and `points` their sum. `file` is
+always `sets/<TITLE_ID>.json`, relative to the list, and `size` and `sha256` are those of that
+file exactly as the site serves it, which is byte for byte the file in `sets/`. An app installs
+a set only when both match, and only when the revision in the list is higher than the one it
+has.
+
 ## Progress files
 
 The app stores what a player unlocked next to its other per-game data, not in this repository:

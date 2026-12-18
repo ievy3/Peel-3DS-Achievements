@@ -15,6 +15,14 @@ library), which keeps the door open to moving sets over if 3DS support arrives t
 not in a release yet, and there are no sets for real games. The sets are listed at
 <https://ievy3.github.io/Peel-3DS-Achievements/>.
 
+## Getting a set onto the device
+
+Download the set from the site and copy it into `/data/peel/achievements/sets` on the device
+(make the folder if it is missing). The development build of Peel 3DS can also fetch the set
+of one game when you ask for it, from the game's tools in the library; this is not in a
+released Peel 3DS. It reads the list of sets and the set file from the site and sends nothing
+about you or the device. Progress stays on the device either way.
+
 ## What is here
 
 | Path | Contents |
@@ -24,6 +32,7 @@ not in a release yet, and there are no sets for real games. The sets are listed 
 | `examples/` | A made-up set used by the tests and as a template |
 | `engine/` | C++17 library that loads a set and checks it against game memory each frame |
 | `tools/validate.py` | Checks the structure of set files |
+| `tools/build_site.py` | Builds the site and its `index.json`, the list of sets the app reads |
 | `docs/format.md` | The set file format |
 | `docs/authoring.md` | How to make a set (draft) |
 
@@ -64,8 +73,8 @@ The engine never writes to game memory.
 
 ## Not here yet
 
-- A released Peel 3DS with achievements: the hook and the screens are on a branch
-- Downloading sets from this repository in the app
+- A released Peel 3DS with achievements: the hook, the screens and fetching a set from the
+  library are in the development build only
 - Leaderboards, accounts or any online comparison
 
 ## License
