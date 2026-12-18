@@ -129,6 +129,25 @@ int main(int argc, char** argv) {
     CHECK(peel_ach_next_unlock(&unlock) == 0);
     peel_ach_close();
 
+    /* All three on one frame, from nothing: still in the order of the set. */
+    remove(progress);
+    memset(memory, 0, sizeof memory);
+    CHECK(peel_ach_open(argv[1], progress, read_memory) == PEEL_ACH_OK);
+    peel_ach_frame();
+    memory[0x2340] = 1;
+    memory[0x2344] = 100;
+    memory[0x2351] = 0x24;
+    memory[0x2352] = 0x01;
+    memory[0x2353] = 0x08;
+    memory[0x2410] = 5;
+    peel_ach_frame();
+    for (frame = 1; frame <= 3; ++frame) {
+        CHECK(peel_ach_next_unlock(&unlock) == 1);
+        CHECK(unlock.id == (uint32_t)frame);
+    }
+    CHECK(peel_ach_next_unlock(&unlock) == 0);
+    peel_ach_close();
+
     /* A progress file that can not be read is set aside, not overwritten. */
     write_text(progress, "garbage");
     memset(memory, 0, sizeof memory);

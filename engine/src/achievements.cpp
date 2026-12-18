@@ -1,5 +1,6 @@
 #include "peel/achievements.h"
 
+#include <algorithm>
 #include <ctime>
 #include <map>
 #include <unordered_map>
@@ -388,8 +389,17 @@ void Engine::DoFrame(const PeekFn& peek) {
     }
 
     // The callback runs after evaluation is over, so it is free to call back into the engine.
-    const std::vector<std::uint32_t> triggered = std::move(impl.frame_triggered);
+    std::vector<std::uint32_t> triggered = std::move(impl.frame_triggered);
     impl.frame_triggered.clear();
+    // rc_runtime reports in an order of its own. Announce in the order of the set.
+    const auto position = [&impl](std::uint32_t id) {
+        const auto it = impl.index_by_id.find(id);
+        return it == impl.index_by_id.end() ? impl.achievements.size() : it->second;
+    };
+    std::stable_sort(triggered.begin(), triggered.end(),
+                     [&position](std::uint32_t left, std::uint32_t right) {
+                         return position(left) < position(right);
+                     });
     const auto now = static_cast<std::int64_t>(std::time(nullptr));
     for (const std::uint32_t id : triggered) {
         const auto it = impl.index_by_id.find(id);
