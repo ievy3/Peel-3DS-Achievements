@@ -12,6 +12,8 @@
 #include <rc_runtime.h>
 #include <rc_runtime_types.h>
 
+#include "trigger_check.h"
+
 namespace peel::achievements {
 
 namespace {
@@ -126,9 +128,14 @@ void ParseSet(std::string_view json_text, SetData& out, std::vector<std::string>
         std::string trigger;
         if (IsText(entry, "trigger")) {
             trigger = entry["trigger"].get<std::string>();
-            const int size = rc_trigger_size(trigger.c_str());
+            int parsed = 0;
+            const int size = peel_ach_trigger_check(trigger.c_str(), &parsed);
             if (size < 0) {
                 problems.emplace_back(where + "\"trigger\" is not valid: " + rc_error_str(size));
+            } else if (static_cast<std::size_t>(parsed) != trigger.size()) {
+                // rcheevos would silently drop the rest and unlock on the first part alone.
+                problems.emplace_back(where + "\"trigger\" can not be read past character " +
+                                      std::to_string(parsed + 1));
             }
         } else {
             problems.emplace_back(where + "\"trigger\" must be a non-empty string");

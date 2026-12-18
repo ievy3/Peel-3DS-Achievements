@@ -1,11 +1,10 @@
 #include "peel/achievements_c.h"
 
+#include <cerrno>
 #include <cstdio>
 #include <cstring>
 #include <deque>
-#include <fstream>
 #include <memory>
-#include <sstream>
 #include <string>
 
 #include "peel/achievements.h"
@@ -20,26 +19,47 @@ namespace {
 using peel::achievements::Achievement;
 using peel::achievements::Engine;
 
+struct Unlock {
+    Achievement achievement;
+    std::uint32_t unlocked_count; // of the title, when this one unlocked
+};
+
+/// Frames to wait before a progress file that could not be written is tried again.
+constexpr int kSaveRetryFrames = 600;
+
 struct Session {
     Engine engine;
     std::string progress_path;
     peel_ach_read_fn read = nullptr;
-    std::deque<Achievement> pending;
+    std::deque<Unlock> pending;
     bool progress_dirty = false;
+    int save_wait = 0;
+    /// The progress file is there but could not be read. Writing would replace it.
+    bool keep_progress_file = false;
+    /// The game's memory could not be read on the last frame.
+    bool memory_lost = false;
 };
 
 std::unique_ptr<Session> session;
 std::string last_error;
 
-bool ReadFile(const std::string& path, std::string& out) {
-    std::ifstream file(path, std::ios::binary);
+enum class Read { Ok, Missing, Failed };
+
+Read ReadFile(const std::string& path, std::string& out) {
+    errno = 0;
+    std::FILE* file = std::fopen(path.c_str(), "rb");
     if (!file) {
-        return false;
+        return errno == ENOENT ? Read::Missing : Read::Failed;
     }
-    std::ostringstream text;
-    text << file.rdbuf();
-    out = text.str();
-    return !file.bad();
+    out.clear();
+    char buffer[4096];
+    std::size_t count;
+    while ((count = std::fread(buffer, 1, sizeof(buffer), file)) > 0) {
+        out.append(buffer, count);
+    }
+    const bool failed = std::ferror(file) != 0;
+    std::fclose(file);
+    return failed ? Read::Failed : Read::Ok;
 }
 
 /// Replaces `path` with `text` so that a power cut leaves either the old file or the new one.
@@ -66,6 +86,17 @@ bool WriteFileAtomic(const std::string& path, const std::string& text) {
         std::remove(temporary.c_str());
         return false;
     }
+#ifndef _WIN32
+    // The new name is only safe from a power cut once the directory is written too. Some
+    // filesystems refuse this; the file itself is already complete then.
+    const std::size_t slash = path.find_last_of('/');
+    const std::string directory = slash == std::string::npos ? "." : path.substr(0, slash + 1);
+    const int fd = open(directory.c_str(), O_RDONLY | O_DIRECTORY);
+    if (fd >= 0) {
+        fsync(fd);
+        close(fd);
+    }
+#endif
     return true;
 }
 
@@ -80,13 +111,23 @@ void CopyText(char* out, std::size_t capacity, const std::string& text) {
     out[length] = '\0';
 }
 
-void SaveProgress(Session& current) {
-    if (current.progress_dirty && WriteFileAtomic(current.progress_path,
-                                                  current.engine.SaveProgress())) {
-        current.progress_dirty = false;
+/// Writes the progress file if it is out of date. After a failure it stays out of date and is
+/// tried again on the next unlock, every kSaveRetryFrames frames, and when the session closes:
+/// not on every frame, which would keep a full card busy for the rest of the game.
+void SaveProgress(Session& current, bool now) {
+    if (!current.progress_dirty || current.keep_progress_file) {
+        return;
     }
-    // On failure it stays dirty and is tried again after the next frame that unlocks
-    // something, and when the session closes.
+    if (!now && current.save_wait > 0) {
+        --current.save_wait;
+        return;
+    }
+    if (WriteFileAtomic(current.progress_path, current.engine.SaveProgress())) {
+        current.progress_dirty = false;
+        current.save_wait = 0;
+    } else {
+        current.save_wait = kSaveRetryFrames;
+    }
 }
 
 } // Anonymous namespace
@@ -103,8 +144,13 @@ int peel_ach_open(const char* set_path, const char* progress_path, peel_ach_read
         }
 
         std::string set_text;
-        if (!ReadFile(set_path, set_text)) {
+        const Read set_read = ReadFile(set_path, set_text);
+        if (set_read == Read::Missing) {
             return PEEL_ACH_NO_SET;
+        }
+        if (set_read == Read::Failed) {
+            last_error = "the set file can not be read";
+            return PEEL_ACH_BAD_SET;
         }
 
         auto opened = std::make_unique<Session>();
@@ -115,9 +161,12 @@ int peel_ach_open(const char* set_path, const char* progress_path, peel_ach_read
         opened->read = read;
 
         std::string progress_text;
-        if (ReadFile(opened->progress_path, progress_text) &&
-            !opened->engine.LoadProgress(progress_text)) {
-            // Keep the unreadable file out of the way instead of overwriting it.
+        const Read progress_read = ReadFile(opened->progress_path, progress_text);
+        if (progress_read == Read::Failed) {
+            // It may be whole and only out of reach right now. Play on, but leave it alone.
+            opened->keep_progress_file = true;
+        } else if (progress_read == Read::Ok && !opened->engine.LoadProgress(progress_text)) {
+            // Keep the damaged file out of the way instead of overwriting it.
             const std::string damaged = opened->progress_path + ".damaged";
             std::remove(damaged.c_str());
             std::rename(opened->progress_path.c_str(), damaged.c_str());
@@ -125,8 +174,13 @@ int peel_ach_open(const char* set_path, const char* progress_path, peel_ach_read
 
         Session* raw = opened.get();
         opened->engine.SetUnlockCallback([raw](const Achievement& achievement) {
-            raw->pending.push_back(achievement);
+            std::uint32_t unlocked = 0;
+            for (const Achievement& other : raw->engine.achievements()) {
+                unlocked += other.unlocked ? 1 : 0;
+            }
+            raw->pending.push_back({achievement, unlocked});
             raw->progress_dirty = true;
+            raw->save_wait = 0;
         });
 
         session = std::move(opened);
@@ -144,6 +198,19 @@ void peel_ach_frame(void) {
     }
     try {
         const peel_ach_read_fn read = session->read;
+        // While the game's memory can not be read (no process yet, or the title is being
+        // restarted) there is nothing to judge. Reading zeros instead would look like every
+        // counter dropping to 0 at once, which is what many triggers wait for.
+        unsigned char probe = 0;
+        if (read(0, &probe, 1) != 0) {
+            session->memory_lost = true;
+            SaveProgress(*session, false);
+            return;
+        }
+        if (session->memory_lost) {
+            session->memory_lost = false;
+            session->engine.Reset();
+        }
         session->engine.DoFrame([read](std::uint32_t address, std::uint32_t num_bytes) {
             unsigned char bytes[4] = {0, 0, 0, 0};
             if (num_bytes > 4 || read(address, bytes, num_bytes) != 0) {
@@ -154,7 +221,7 @@ void peel_ach_frame(void) {
                    static_cast<std::uint32_t>(bytes[2]) << 16 |
                    static_cast<std::uint32_t>(bytes[3]) << 24;
         });
-        SaveProgress(*session);
+        SaveProgress(*session, false);
     } catch (...) {
         // A frame that could not be evaluated is skipped. The game goes on.
     }
@@ -166,13 +233,10 @@ int peel_ach_next_unlock(struct peel_ach_unlock* out) {
         return 0;
     }
     try {
-        const Achievement achievement = std::move(session->pending.front());
+        const Unlock unlock = std::move(session->pending.front());
         session->pending.pop_front();
-
-        std::uint32_t unlocked = 0;
-        for (const Achievement& other : session->engine.achievements()) {
-            unlocked += other.unlocked ? 1 : 0;
-        }
+        const Achievement& achievement = unlock.achievement;
+        const std::uint32_t unlocked = unlock.unlocked_count;
 
         const std::uint32_t size = out->size;
         std::memset(out, 0, sizeof(*out));
@@ -200,7 +264,7 @@ void peel_ach_close(void) {
         return;
     }
     try {
-        SaveProgress(*session);
+        SaveProgress(*session, true);
     } catch (...) {
     }
     session.reset();

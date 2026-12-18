@@ -39,19 +39,22 @@ struct peel_ach_unlock {
     uint32_t size;
     uint32_t id;
     uint32_t points;
-    uint32_t unlocked_count; /* achievements of this title unlocked so far, this one included */
+    uint32_t unlocked_count; /* of this title when this one unlocked, itself included */
     uint32_t total_count;
     char title[128];
     char description[256];
 };
 
 /* Loads the set at `set_path` and what the player already unlocked from `progress_path`, which
- * does not have to exist yet. Closes whatever was open. A progress file that can not be read is
- * renamed to "<progress_path>.damaged" and the title starts with nothing unlocked. */
+ * does not have to exist yet. Closes whatever was open. A progress file that is not a progress
+ * file is renamed to "<progress_path>.damaged" and the title starts with nothing unlocked. One
+ * that is there but can not be opened is left alone: nothing is saved in this session. */
 int peel_ach_open(const char* set_path, const char* progress_path, peel_ach_read_fn read);
 
 /* Checks every locked achievement once. Each unlock is written to the progress file before
- * this returns. Does nothing if no set is open. */
+ * this returns; if that fails it is tried again later and on close. Does nothing if no set is
+ * open, and skips the frame if `read` fails: when it works again the engine starts over as
+ * after peel_ach_reset. */
 void peel_ach_frame(void);
 
 /* Takes the oldest unlock nobody has been told about yet. Returns 1 and fills `out`, or 0. */

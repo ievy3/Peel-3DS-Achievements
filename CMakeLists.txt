@@ -64,8 +64,15 @@ add_library(peel_achievements STATIC
     engine/include/peel/achievements_c.h
     engine/src/achievements.cpp
     engine/src/achievements_c.cpp
+    engine/src/trigger_check.c
+    engine/src/trigger_check.h
 )
 target_include_directories(peel_achievements PUBLIC engine/include)
+# trigger_check.c reads rcheevos' internal header.
+if (NOT PEEL_ACH_RCHEEVOS_DIR)
+    message(FATAL_ERROR "Set PEEL_ACH_RCHEEVOS_DIR to the rcheevos checkout the `rcheevos` target was built from")
+endif()
+target_include_directories(peel_achievements PRIVATE ${PEEL_ACH_RCHEEVOS_DIR}/src/rcheevos)
 target_link_libraries(peel_achievements PRIVATE rcheevos nlohmann_json::nlohmann_json)
 set_target_properties(peel_achievements PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if (MSVC)

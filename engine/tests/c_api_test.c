@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "peel/achievements_c.h"
 
@@ -20,9 +22,14 @@ static int failures;
 #define BASE 0x08010000u
 static unsigned char memory[0x10000];
 
+static int memory_fails;
+
 static int read_memory(uint32_t address, void* out, uint32_t size) {
     unsigned char* bytes = out;
     uint32_t i;
+    if (memory_fails) {
+        return 9;
+    }
     for (i = 0; i < size; ++i) {
         uint32_t at = address + i;
         bytes[i] = at >= BASE && at - BASE < sizeof memory ? memory[at - BASE] : 0;
@@ -144,6 +151,7 @@ int main(int argc, char** argv) {
     for (frame = 1; frame <= 3; ++frame) {
         CHECK(peel_ach_next_unlock(&unlock) == 1);
         CHECK(unlock.id == (uint32_t)frame);
+        CHECK(unlock.unlocked_count == (uint32_t)frame); /* as it was at that unlock */
     }
     CHECK(peel_ach_next_unlock(&unlock) == 0);
     peel_ach_close();
@@ -159,6 +167,65 @@ int main(int argc, char** argv) {
     peel_ach_frame();
     CHECK(peel_ach_next_unlock(&unlock) == 1); /* started over with nothing unlocked */
     peel_ach_close();
+
+    /* Memory that can not be read is not memory full of zeros. Here a counter is at 37; the
+     * read fails for a while (the title restarts) and comes back at 0. "Was above 0, is 0"
+     * must not fire on either edge. */
+    remove(progress);
+    remove(damaged);
+    snprintf(missing, sizeof missing, "%s/0004000000FFFF01.json", argv[2]);
+    write_text(missing, "{\"format\":1,\"title_id\":\"0004000000FFFF01\",\"title\":\"T\",\"achievements\":["
+                        "{\"id\":1,\"title\":\"Zero\",\"description\":\"d\",\"points\":1,"
+                        "\"trigger\":\"d0xH08012340>0_0xH08012340=0\"}]}");
+    memset(memory, 0, sizeof memory);
+    memory[0x2340] = 37;
+    CHECK(peel_ach_open(missing, progress, read_memory) == PEEL_ACH_OK);
+    for (frame = 0; frame < 3; ++frame) {
+        peel_ach_frame();
+    }
+    memory_fails = 1;
+    for (frame = 0; frame < 3; ++frame) {
+        peel_ach_frame();
+    }
+    CHECK(peel_ach_next_unlock(&unlock) == 0);
+    memory_fails = 0;
+    memory[0x2340] = 0;
+    for (frame = 0; frame < 3; ++frame) {
+        peel_ach_frame();
+    }
+    CHECK(peel_ach_next_unlock(&unlock) == 0);
+    /* And it still works afterwards. */
+    memory[0x2340] = 5;
+    peel_ach_frame();
+    memory[0x2340] = 0;
+    peel_ach_frame();
+    CHECK(peel_ach_next_unlock(&unlock) == 1);
+    peel_ach_close();
+
+    /* A trigger with text after its end is refused, not cut short. */
+    write_text(missing, "{\"format\":1,\"title_id\":\"0004000000FFFF01\",\"title\":\"T\",\"achievements\":["
+                        "{\"id\":1,\"title\":\"Cut\",\"description\":\"d\",\"points\":1,"
+                        "\"trigger\":\"0xH08012340=1 _0xH08012341=2\"}]}");
+    CHECK(peel_ach_open(missing, progress, read_memory) == PEEL_ACH_BAD_SET);
+    CHECK(strstr(peel_ach_last_error(), "character 14") != NULL);
+    write_text(missing, "{\"format\":1,\"title_id\":\"0004000000FFFF01\",\"title\":\"T\",\"achievements\":["
+                        "{\"id\":1,\"title\":\"Cut\",\"description\":\"d\",\"points\":1,"
+                        "\"trigger\":\"0xH08012340=1&&0xH08012341=2\"}]}");
+    CHECK(peel_ach_open(missing, progress, read_memory) == PEEL_ACH_BAD_SET);
+    remove(missing);
+
+    /* A progress file that is there but can not be opened is left exactly as it is. */
+    remove(progress);
+    CHECK(mkdir(progress, 0755) == 0); /* a directory opens for nobody as a file */
+    memset(memory, 0, sizeof memory);
+    CHECK(peel_ach_open(argv[1], progress, read_memory) == PEEL_ACH_OK);
+    peel_ach_frame();
+    memory[0x2340] = 1;
+    peel_ach_frame();
+    CHECK(peel_ach_next_unlock(&unlock) == 1);
+    peel_ach_close();
+    CHECK(rmdir(progress) == 0); /* still an empty directory: nothing was put in its place */
+    CHECK(!file_exists(damaged));
 
     remove(progress);
     remove(damaged);
