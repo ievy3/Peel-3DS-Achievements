@@ -52,8 +52,9 @@ is only good **inside** a block whose start in memory is known.
 | Misc | `0x3301520C` | `+0x38E4` | `0x04400` | Money and BP in cheat codes and PKMN-NTR |
 | Box layout | `0x330154C4` | `+0x3B9C` | `0x04C00` | PKMN-NTR |
 | Box Pokémon | `0x33015AB0` | `+0x4188` | `0x05200` | PKMN-NTR, LiveHeX (1.2) |
-| Festival Plaza data | `0x33060C60` | | `0x50E00` | PKMN-NTR |
-| Nursery | `0x3307B010` | | `0x6BA00` | PKMN-NTR |
+| Fashion | `0x33052A30` | `+0x41108` | `0x42600` | Cheat codes for clothes (1.0, 1.1, 1.2), which write PKHeX's default items |
+| Festival Plaza data | `0x33060C60` | `+0x4F338` | `0x50E00` | PKMN-NTR (coins) |
+| Nursery | `0x3307B010` | `+0x696E8` | `0x6BA00` | PKMN-NTR |
 
 The Misc row is worked out from two fields: money is `Misc + 0x04` in PKHeX and `base + 0x38E8`
 in the cheat codes; BP is `Misc + 0x11C` and `base + 0x3A00`. Both give `base + 0x38E4`.
@@ -80,6 +81,22 @@ either.
 | Money | `Misc + 0x04` = `base + 0x38E8` | 32 bits | PKHeX `Misc7`, cheat code |
 | Trainer Passport stamps | `Misc + 0x08` = `base + 0x38EC`, bits 4 to 18 | 15 bits | PKHeX `Misc7`, `Stamp7` |
 | BP | `Misc + 0x11C` = `base + 0x3A00` | 32 bits | PKHeX `Misc7`, cheat code (writes 16 bits) |
+| Mantine Surf scores | `Misc + 0x138`, `+0x13C`, `+0x140`, `+0x144` = `base + 0x3A1C` to `0x3A28` | 32 bits each | PKHeX `Misc7`. Which beach is which is not stated |
+| Z-Crystals in the Bag | 35 slots of 4 bytes from `MyItem + 0xD70` = `base + 0xD7C` | see below | PKHeX `PlayerBag7USUM`, cheat code |
+| TMs in the Bag | 108 slots of 4 bytes from `MyItem + 0x9C4` = `base + 0x9D0` | see below | PKHeX `PlayerBag7USUM`, cheat code |
+| Boxes in the PC | `BoxLayout + 0x5E1` = `base + 0x417D` | 8 bits | PKHeX `BoxLayout7`; PKMN-NTR has the current box two bytes on |
+| Festival Plaza rank | `JoinFesta + 0x53A` = `base + 0x4F872` | 16 bits | PKHeX `JoinFesta7` |
+| Egg waiting at the Nursery | `Nursery + 0x1D8` = `base + 0x698C0`, value 1 | 8 bits | PKHeX `Daycare7` |
+
+A slot of the Bag is 32 bits: the item in bits 0 to 9, how many in bits 10 to 19, then a
+position and a "new" mark. Z-Crystals and TMs are held once at most, so bit 10, which is bit 2
+of the slot's second byte, says whether the slot holds one. The draft counts those bits over
+the whole pouch (`A:0xO…` for each slot, `M:0xO…>=N` for the last), which does not depend on
+where in the pouch the game puts an item. To keep those triggers short the start of the save
+is read once and remembered (`K:`), then recalled for each slot (`I:{recall}`).
+
+The draft is written by `tools/games/ultra_moon.py` from these offsets. Change an offset
+there and run it; do not edit the triggers by hand.
 
 Stamp `n` is bit `n + 4` of the 32-bit value, so:
 
@@ -109,6 +126,12 @@ to check below.
 
 BP is read as 32 bits, as PKHeX stores it. The cheat code writes 16.
 
+Other pouches (`MyItem +`): items `0x000` (427 slots), key items `0x6AC` (198), medicine
+`0xB74` (60), berries `0xC64` (67), Roto powers `0xDFC` (11). Whether the game keeps a pouch
+packed from its first slot is not known, so a trigger for one particular item has to look at
+every slot. The Pokémon of the party and the boxes are stored encrypted and can not be read by
+a trigger.
+
 ## What to check first, in the game
 
 1. Read `[[[[0x0066F3DC] + 0x1C] + 0x24] + 0x04]` and see whether it is `0x33011928`.
@@ -121,6 +144,60 @@ On a PC this can be done with desktop Azahar and its scripting interface: turn o
 server in the settings, then use `dist/scripting/AzaharRPC.py` (`process_list`, `set_process`,
 `read_memory(address, size)`). The cheat files of the databases below can be put in Azahar's
 `cheats/00040000001B5100.txt` to see whether a v1.0 code does what its name says.
+
+Not known, and to be checked in the game before the draft moves to `sets/`:
+
+- whether a beach nobody has surfed holds 0 as its Mantine Surf score. If the game starts
+  with records to beat, achievement 32 is given at once;
+- whether Festival Plaza rank can reach 30 without going online;
+- that the number of Boxes goes 8, 16, 24, 32.
+
+## What sets for other Pokémon games do, and the plan
+
+RetroAchievements has no Nintendo 3DS sets. Its sets for Pokémon Red, Crystal and Emerald were
+read from [its guides](https://github.com/RetroAchievements/guides/wiki) (the Emerald guide
+only in part); the pages of the Nintendo DS sets could not be read, so those are left out.
+What the three have in common:
+
+| Kind | How they do it | Points |
+| --- | --- | --- |
+| The story | One per badge, a few for the villains, one for the champion, which is the one that counts as beating the game | 5 or 10 a badge, 10 to 25 the champion |
+| A harder twin of each boss (Red and Crystal; the Emerald guide has gym sweeps instead) | The same fight with no items, the "Set" battle style and nobody above a stated level | 5 to 10, the league 10 to 25 |
+| Pokédex | Everything that can be had on the cartridge without trading, with the number in the description | 50 |
+| Legendary Pokémon | One each, some with a twin for not using the Master Ball | 5 to 25 |
+| Whole-game collecting | Every TM, every item, every trainer | 25 to 50, or 10 a region |
+| Battle facility | A full run or a streak | 25 |
+| Side games | Jackpots, contests, records | 5 to 10 |
+| Small one-time things | A gift, an in-game trade, a talk, a first use | 1 to 5 |
+
+Points are 1, 2, 3, 4, 5, 10, 25 or 50, and a set has 90 to 200 achievements for about 750 to 2,100
+points. The draft has 35 for 523.
+
+What that means for this set:
+
+| Kind | In the draft now | Needs |
+| --- | --- | --- |
+| Trials | The four island stamps | One each of the seven: EventWork (flags 4120 to 4126, to be confirmed in the game) |
+| Grand trials | The four island stamps | One per kahuna: EventWork (flags 139 to 142, to be confirmed) |
+| Champion | The Island Challenge stamp, if that is when it is given | EventWork (flag 4060) |
+| Rainbow Rocket, Ultra Necrozma | | EventWork (flags not identified) |
+| Harder twins of Totem and kahuna fights | | The state of a battle: levels, items used. Nothing is known about it yet |
+| Z-Crystals | Counts of 1, 10, 18 and 25 | Done. One per crystal needs nothing more, only longer triggers |
+| TMs | Counts of 25, 50 and 100 | Done |
+| Pokédex | The five Pokédex stamps | Counts along the way: ZukanData |
+| Legendary Pokémon, Tapu, Ultra Beasts | | EventWork (flags 1552, 1627, 4260 to 4290, 4420 to 4425; works 404, 432 to 434) |
+| Totem Stickers | | EventWork (work 169) or Record (72) |
+| Battle Tree | The three 50-win stamps | Shorter streaks: the Battle Tree block or Record |
+| Mantine Surf | A score on all four beaches | Records to beat: which beach is which |
+| Festival Plaza | Rank 10 and 30 | Done |
+| Money, BP | 100,000, 1,000,000 and 9,999,999; 100 and 1,000 BP | Done |
+| Counters (caught, hatched, evolved) | | Record |
+| Play time | | PlayTime |
+| One-time unlocks | Z-Moves, Mega Evolution, the Official Pokémon Trainer and Poké Finder Pro stamps | Done |
+| PC Boxes | 16 and 32 | Done |
+| Nursery | An Egg waiting | Done |
+
+So the next step that opens the most is finding where EventWork and ZukanData start in memory.
 
 ## For later achievements, once the blocks are found
 
@@ -168,6 +245,8 @@ Save layout:
 - PKHeX, game numbers: <https://github.com/kwsch/PKHeX/blob/master/PKHeX.Core/Game/Enums/GameVersion.cs>
 - PKHeX, play time: <https://github.com/kwsch/PKHeX/blob/master/PKHeX.Core/Saves/Substructures/Gen6/PlayTime6.cs>
 - PKHeX, how its editor uses stickers and flags 333 to 335: <https://github.com/kwsch/PKHeX/blob/master/PKHeX.WinForms/Subforms/Save%20Editors/Gen7/SAV_ZygardeCell.cs>, <https://github.com/kwsch/PKHeX/blob/master/PKHeX.WinForms/Subforms/Save%20Editors/Gen7/SAV_Trainer7.cs>
+- PKHeX, the Bag: <https://github.com/kwsch/PKHeX/blob/master/PKHeX.Core/Items/Bags/PlayerBag7USUM.cs>
+- PKHeX, a slot of the Bag: <https://github.com/kwsch/PKHeX/blob/master/PKHeX.Core/Saves/Substructures/Inventory/Item/InventoryItem7.cs>
 - PKHeX, described flags and works: <https://github.com/kwsch/PKHeX/blob/master/PKHeX.Core/Resources/text/script/gen7/flags_usum_en.txt>, <https://github.com/kwsch/PKHeX/blob/master/PKHeX.Core/Resources/text/script/gen7/const_usum_en.txt>
 - FlagsEditorEX plugin, every flag and work with the game's internal name: <https://github.com/fattard/FlagsEditorEXPlugin/blob/main/flagslist/flags_gen7usum_en.txt>
 

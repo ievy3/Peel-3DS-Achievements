@@ -23,7 +23,7 @@ MAX_ACHIEVEMENTS = 500
 
 TITLE_ID_RE = re.compile(r"^[0-9A-F]{16}$")
 # Characters that can appear in an rcheevos trigger expression.
-TRIGGER_RE = re.compile(r"^[0-9A-Za-z_:=<>!+\-*/&^%~.,$\[\](){}]+$")
+TRIGGER_RE = re.compile(r"^[0-9A-Za-z_:=<>!+\-*/&^%~.,$\[\](){} ]+$")
 
 SET_KEYS = {"format", "title_id", "title", "revision", "authors", "achievements"}
 SET_REQUIRED = {"format", "title_id", "title", "achievements"}
