@@ -64,4 +64,9 @@ The engine never writes to game memory.
 - The hook in the Peel 3DS core and the notification and list screens in its frontend
 - Downloading sets from this repository in the app
 - Leaderboards, accounts or any online comparison
-- A license. One will be chosen before this repository is made public.
+
+## License
+
+[MIT](LICENSE). It covers the engine, the tools, the sets and the pictures of the site in this
+repository. rcheevos (MIT) and nlohmann/json (MIT) are downloaded when the engine is built and
+keep their own licenses.
