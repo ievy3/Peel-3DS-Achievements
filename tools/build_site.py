@@ -134,7 +134,7 @@ SCRIPT = """
   }
   var saved = null;
   try { saved = localStorage.getItem(key); } catch (e) {}
-  set(saved === "ko" || saved === "en" ? saved : (navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en");
+  set(saved === "ko" ? "ko" : "en");
   document.addEventListener("click", function (event) {
     var button = event.target.closest ? event.target.closest(".lang button") : null;
     if (!button) return;
@@ -223,7 +223,7 @@ def page(title, body):
 <body>
 <header class="wrap bar">
 <a class="brand" href="index.html"><img class="mark" src="assets/logo.png" width="34" height="34" alt=""><span>Peel 3DS {both("업적", "Achievements")}</span></a>
-<div class="lang" role="group" aria-label="Language"><button type="button" value="ko" aria-pressed="false">한국어</button><button type="button" value="en" aria-pressed="true">English</button></div>
+<div class="lang" role="group" aria-label="Language"><button type="button" value="en" aria-pressed="true">English</button><button type="button" value="ko" aria-pressed="false">한국어</button></div>
 </header>
 <main class="wrap">
 {body}
