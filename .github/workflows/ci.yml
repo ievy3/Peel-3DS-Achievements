@@ -16,6 +16,19 @@ jobs:
       - name: Check set structure
         run: python3 tools/validate.py
 
+      - name: Site of the sets
+        run: |
+          python3 tools/tests/test_build_site.py
+          python3 tools/build_site.py "$RUNNER_TEMP/site"
+          python3 tools/build_site.py "$RUNNER_TEMP/site-preview" sets examples
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: ${{ runner.temp }}/site-preview
+          include-hidden-files: true
+          retention-days: 14
+
       - name: Build engine
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
