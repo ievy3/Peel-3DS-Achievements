@@ -28,3 +28,11 @@ jobs:
         run: |
           shopt -s nullglob
           ./build/peel-ach-check examples/*.json sets/*.json
+
+      - name: Smoke set unlocks by itself
+        run: |
+          mkdir smoke
+          python3 tools/make_smoke_set.py 0004000000ffff02 smoke
+          python3 tools/validate.py smoke/0004000000FFFF02.json
+          ./build/peel-ach-check smoke/0004000000FFFF02.json
+          ./build/c_api_test examples/0004000000FFFF00.json smoke smoke/0004000000FFFF02.json

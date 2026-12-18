@@ -23,6 +23,7 @@ static int failures;
 static unsigned char memory[0x10000];
 
 static int memory_fails;
+static unsigned char code_byte; /* what the game's code at 0x00100000 reads as */
 
 static int read_memory(uint32_t address, void* out, uint32_t size) {
     unsigned char* bytes = out;
@@ -32,7 +33,8 @@ static int read_memory(uint32_t address, void* out, uint32_t size) {
     }
     for (i = 0; i < size; ++i) {
         uint32_t at = address + i;
-        bytes[i] = at >= BASE && at - BASE < sizeof memory ? memory[at - BASE] : 0;
+        bytes[i] = at >= BASE && at - BASE < sizeof memory ? memory[at - BASE]
+                   : at >= 0x00100000u && at < 0x00100004u ? code_byte : 0;
     }
     return 0;
 }
@@ -58,7 +60,7 @@ int main(int argc, char** argv) {
     struct peel_ach_unlock unlock;
     int frame;
 
-    if (argc != 3) {
+    if (argc != 3 && argc != 4) {
         fprintf(stderr, "usage: c_api_test <example set> <scratch directory>\n");
         return 2;
     }
@@ -230,6 +232,41 @@ int main(int argc, char** argv) {
 
     remove(progress);
     remove(damaged);
+
+    /* The smoke set of tools/make_smoke_set.py: unlocks by itself, in a known number of
+     * frames, and its memory achievement only where the game's code can be read. */
+    if (argc == 4) {
+        int seen[4] = {0, 0, 0, 0};
+        memset(memory, 0, sizeof memory);
+        code_byte = 0xE1;
+        CHECK(peel_ach_open(argv[3], progress, read_memory) == PEEL_ACH_OK);
+        for (frame = 1; frame <= 1000; ++frame) {
+            peel_ach_frame();
+            while (peel_ach_next_unlock(&unlock)) {
+                CHECK(unlock.id >= 1 && unlock.id <= 3);
+                seen[unlock.id & 3] = frame;
+            }
+        }
+        CHECK(seen[1] >= 300 && seen[1] <= 302);
+        CHECK(seen[2] >= 600 && seen[2] <= 602);
+        CHECK(seen[3] >= 900 && seen[3] <= 902);
+        peel_ach_close();
+
+        /* Without readable code only the two frame counters unlock. */
+        remove(progress);
+        code_byte = 0;
+        CHECK(peel_ach_open(argv[3], progress, read_memory) == PEEL_ACH_OK);
+        seen[1] = seen[2] = seen[3] = 0;
+        for (frame = 1; frame <= 1000; ++frame) {
+            peel_ach_frame();
+            while (peel_ach_next_unlock(&unlock)) {
+                seen[unlock.id & 3] = frame;
+            }
+        }
+        CHECK(seen[1] && !seen[2] && seen[3]);
+        peel_ach_close();
+        remove(progress);
+    }
 
     if (failures) {
         fprintf(stderr, "%d check(s) failed\n", failures);
