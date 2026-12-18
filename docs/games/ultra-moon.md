@@ -81,11 +81,11 @@ either.
 | Money | `Misc + 0x04` = `base + 0x38E8` | 32 bits | PKHeX `Misc7`, cheat code |
 | Trainer Passport stamps | `Misc + 0x08` = `base + 0x38EC`, bits 4 to 18 | 15 bits | PKHeX `Misc7`, `Stamp7` |
 | BP | `Misc + 0x11C` = `base + 0x3A00` | 32 bits | PKHeX `Misc7`, cheat code (writes 16 bits) |
-| Mantine Surf scores | `Misc + 0x138`, `+0x13C`, `+0x140`, `+0x144` = `base + 0x3A1C` to `0x3A28` | 32 bits each | PKHeX `Misc7`. Which beach is which is not stated |
+| Mantine Surf scores (not used yet) | `Misc + 0x138`, `+0x13C`, `+0x140`, `+0x144` = `base + 0x3A1C` to `0x3A28` | 32 bits each | PKHeX `Misc7`. Which beach is which is not stated |
 | Z-Crystals in the Bag | 35 slots of 4 bytes from `MyItem + 0xD70` = `base + 0xD7C` | see below | PKHeX `PlayerBag7USUM`, cheat code |
 | TMs in the Bag | 108 slots of 4 bytes from `MyItem + 0x9C4` = `base + 0x9D0` | see below | PKHeX `PlayerBag7USUM`, cheat code |
 | Boxes in the PC | `BoxLayout + 0x5E1` = `base + 0x417D` | 8 bits | PKHeX `BoxLayout7`; PKMN-NTR has the current box two bytes on |
-| Festival Plaza rank | `JoinFesta + 0x53A` = `base + 0x4F872` | 16 bits | PKHeX `JoinFesta7` |
+| Festival Plaza rank (not used yet) | `JoinFesta + 0x53A` = `base + 0x4F872` | 16 bits | PKHeX `JoinFesta7` |
 | Egg waiting at the Nursery | `Nursery + 0x1D8` = `base + 0x698C0`, value 1 | 8 bits | PKHeX `Daycare7` |
 
 A slot of the Bag is 32 bits: the item in bits 0 to 9, how many in bits 10 to 19, then a
@@ -145,12 +145,13 @@ server in the settings, then use `dist/scripting/AzaharRPC.py` (`process_list`, 
 `read_memory(address, size)`). The cheat files of the databases below can be put in Azahar's
 `cheats/00040000001B5100.txt` to see whether a v1.0 code does what its name says.
 
-Not known, and to be checked in the game before the draft moves to `sets/`:
+Left out of the draft until the game has been looked at, though the values are known:
 
-- whether a beach nobody has surfed holds 0 as its Mantine Surf score. If the game starts
-  with records to beat, achievement 32 is given at once;
-- whether Festival Plaza rank can reach 30 without going online;
-- that the number of Boxes goes 8, 16, 24, 32.
+- Mantine Surf scores: a beach nobody has surfed may not hold 0. If the game starts with
+  records to beat, "a score on all four beaches" would be given at once;
+- Festival Plaza rank: it may not be possible to raise it without going online.
+
+Numbers 28, 29 and 32 were theirs in revision 2 and stay unused.
 
 ## What sets for other Pokémon games do, and the plan
 
@@ -171,7 +172,7 @@ What the three have in common:
 | Small one-time things | A gift, an in-game trade, a talk, a first use | 1 to 5 |
 
 Points are 1, 2, 3, 4, 5, 10, 25 or 50, and a set has 90 to 200 achievements for about 750 to 2,100
-points. The draft has 35 for 523.
+points. The draft has 32 for 503.
 
 What that means for this set:
 
@@ -188,8 +189,8 @@ What that means for this set:
 | Legendary Pokémon, Tapu, Ultra Beasts | | EventWork (flags 1552, 1627, 4260 to 4290, 4420 to 4425; works 404, 432 to 434) |
 | Totem Stickers | | EventWork (work 169) or Record (72) |
 | Battle Tree | The three 50-win stamps | Shorter streaks: the Battle Tree block or Record |
-| Mantine Surf | A score on all four beaches | Records to beat: which beach is which |
-| Festival Plaza | Rank 10 and 30 | Done |
+| Mantine Surf | | Whether a beach nobody has surfed holds 0, and which beach is which. The scores are at `base + 0x3A1C` to `0x3A28` |
+| Festival Plaza | | Whether the rank can be raised without going online. The rank is at `base + 0x4F872` |
 | Money, BP | 100,000, 1,000,000 and 9,999,999; 100 and 1,000 BP | Done |
 | Counters (caught, hatched, evolved) | | Record |
 | Play time | | PlayTime |

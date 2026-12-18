@@ -2,7 +2,7 @@
   "format": 1,
   "title_id": "00040000001B5100",
   "title": "Pokémon Ultra Moon",
-  "revision": 2,
+  "revision": 3,
   "authors": [
     "ievy3"
   ],
@@ -197,20 +197,6 @@
       "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_K:0xX00000004_I:{recall}_Q:0xH00000ef4=33_I:{recall}_A:0xO000009d1_I:{recall}_A:0xO000009d5_I:{recall}_A:0xO000009d9_I:{recall}_A:0xO000009dd_I:{recall}_A:0xO000009e1_I:{recall}_A:0xO000009e5_I:{recall}_A:0xO000009e9_I:{recall}_A:0xO000009ed_I:{recall}_A:0xO000009f1_I:{recall}_A:0xO000009f5_I:{recall}_A:0xO000009f9_I:{recall}_A:0xO000009fd_I:{recall}_A:0xO00000a01_I:{recall}_A:0xO00000a05_I:{recall}_A:0xO00000a09_I:{recall}_A:0xO00000a0d_I:{recall}_A:0xO00000a11_I:{recall}_A:0xO00000a15_I:{recall}_A:0xO00000a19_I:{recall}_A:0xO00000a1d_I:{recall}_A:0xO00000a21_I:{recall}_A:0xO00000a25_I:{recall}_A:0xO00000a29_I:{recall}_A:0xO00000a2d_I:{recall}_A:0xO00000a31_I:{recall}_A:0xO00000a35_I:{recall}_A:0xO00000a39_I:{recall}_A:0xO00000a3d_I:{recall}_A:0xO00000a41_I:{recall}_A:0xO00000a45_I:{recall}_A:0xO00000a49_I:{recall}_A:0xO00000a4d_I:{recall}_A:0xO00000a51_I:{recall}_A:0xO00000a55_I:{recall}_A:0xO00000a59_I:{recall}_A:0xO00000a5d_I:{recall}_A:0xO00000a61_I:{recall}_A:0xO00000a65_I:{recall}_A:0xO00000a69_I:{recall}_A:0xO00000a6d_I:{recall}_A:0xO00000a71_I:{recall}_A:0xO00000a75_I:{recall}_A:0xO00000a79_I:{recall}_A:0xO00000a7d_I:{recall}_A:0xO00000a81_I:{recall}_A:0xO00000a85_I:{recall}_A:0xO00000a89_I:{recall}_A:0xO00000a8d_I:{recall}_A:0xO00000a91_I:{recall}_A:0xO00000a95_I:{recall}_A:0xO00000a99_I:{recall}_A:0xO00000a9d_I:{recall}_A:0xO00000aa1_I:{recall}_A:0xO00000aa5_I:{recall}_A:0xO00000aa9_I:{recall}_A:0xO00000aad_I:{recall}_A:0xO00000ab1_I:{recall}_A:0xO00000ab5_I:{recall}_A:0xO00000ab9_I:{recall}_A:0xO00000abd_I:{recall}_A:0xO00000ac1_I:{recall}_A:0xO00000ac5_I:{recall}_A:0xO00000ac9_I:{recall}_A:0xO00000acd_I:{recall}_A:0xO00000ad1_I:{recall}_A:0xO00000ad5_I:{recall}_A:0xO00000ad9_I:{recall}_A:0xO00000add_I:{recall}_A:0xO00000ae1_I:{recall}_A:0xO00000ae5_I:{recall}_A:0xO00000ae9_I:{recall}_A:0xO00000aed_I:{recall}_A:0xO00000af1_I:{recall}_A:0xO00000af5_I:{recall}_A:0xO00000af9_I:{recall}_A:0xO00000afd_I:{recall}_A:0xO00000b01_I:{recall}_A:0xO00000b05_I:{recall}_A:0xO00000b09_I:{recall}_A:0xO00000b0d_I:{recall}_A:0xO00000b11_I:{recall}_A:0xO00000b15_I:{recall}_A:0xO00000b19_I:{recall}_A:0xO00000b1d_I:{recall}_A:0xO00000b21_I:{recall}_A:0xO00000b25_I:{recall}_A:0xO00000b29_I:{recall}_A:0xO00000b2d_I:{recall}_A:0xO00000b31_I:{recall}_A:0xO00000b35_I:{recall}_A:0xO00000b39_I:{recall}_A:0xO00000b3d_I:{recall}_A:0xO00000b41_I:{recall}_A:0xO00000b45_I:{recall}_A:0xO00000b49_I:{recall}_A:0xO00000b4d_I:{recall}_A:0xO00000b51_I:{recall}_A:0xO00000b55_I:{recall}_A:0xO00000b59_I:{recall}_A:0xO00000b5d_I:{recall}_A:0xO00000b61_I:{recall}_A:0xO00000b65_I:{recall}_A:0xO00000b69_I:{recall}_A:0xO00000b6d_I:{recall}_A:0xO00000b71_I:{recall}_A:0xO00000b75_I:{recall}_A:0xO00000b79_I:{recall}_M:0xO00000b7d>=100"
     },
     {
-      "id": 28,
-      "title": "Plaza Regular",
-      "description": "Reach Rank 10 in Festival Plaza.",
-      "points": 5,
-      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_Q:0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_M:0x 0004f872>=10"
-    },
-    {
-      "id": 29,
-      "title": "Plaza Star",
-      "description": "Reach Rank 30 in Festival Plaza.",
-      "points": 10,
-      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_Q:0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_M:0x 0004f872>=30"
-    },
-    {
       "id": 30,
       "title": "More Room",
       "description": "Have 16 Boxes in the PC.",
@@ -223,13 +209,6 @@
       "description": "Have all 32 Boxes in the PC.",
       "points": 10,
       "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_Q:0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_M:0xH0000417d>=32"
-    },
-    {
-      "id": 32,
-      "title": "Surf's Up",
-      "description": "Have a Mantine Surf score on all four beaches.",
-      "points": 5,
-      "trigger": "I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xH00000ef4=33_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xX00003a1c>0_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xX00003a20>0_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xX00003a24>0_I:0xX0066f3dc_I:0xX0000001c_I:0xX00000024_I:0xX00000004_0xX00003a28>0"
     },
     {
       "id": 33,

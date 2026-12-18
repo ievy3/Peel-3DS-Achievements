@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 TITLE_ID = "00040000001B5100"
-REVISION = 2
+REVISION = 3
 
 # base = [[[[0x0066F3DC] + 0x1C] + 0x24] + 0x04]: where the save starts in memory on 1.0.
 STEPS = (0x0066F3DC, 0x1C, 0x24, 0x04)
@@ -21,7 +21,7 @@ REMEMBER = "".join(f"I:0xX{step:08x}_" for step in STEPS[:-1]) + f"K:0xX{STEPS[-
 
 # Starts of the blocks, from base.
 MY_ITEM, MY_STATUS, MISC, BOX_LAYOUT = 0x000C, 0x0EF0, 0x38E4, 0x3B9C
-FESTA, NURSERY = 0x4F338, 0x696E8
+NURSERY = 0x696E8
 
 ULTRA_MOON = 33                      # MyStatus + 0x04 says which game the save is of
 GAME = f"0xH{MY_STATUS + 0x04:08x}={ULTRA_MOON}"
@@ -63,7 +63,7 @@ STAMPS = (  # Trainer Passport: stamp n is bit n + 4 of the 32 bits at Misc + 0x
 )
 Z_CRYSTALS, TMS = (0xD70, 35), (0x9C4, 108)           # pouch in MyItem, slots
 MONEY, BP = f"0xX{MISC + 0x04:08x}", f"0xX{MISC + 0x11C:08x}"
-RANK, BOXES = f"0x {FESTA + 0x53A:08x}", f"0xH{BOX_LAYOUT + 0x5E1:08x}"
+BOXES = f"0xH{BOX_LAYOUT + 0x5E1:08x}"
 
 
 def achievements():
@@ -82,12 +82,10 @@ def achievements():
     yield 25, "Technical", "Have 25 different TMs in your Bag.", 5, count(*TMS, 25)
     yield 26, "Well Taught", "Have 50 different TMs in your Bag.", 10, count(*TMS, 50)
     yield 27, "Every Move", "Have all 100 TMs in your Bag.", 25, count(*TMS, 100)
-    yield 28, "Plaza Regular", "Reach Rank 10 in Festival Plaza.", 5, reach(RANK, 10)
-    yield 29, "Plaza Star", "Reach Rank 30 in Festival Plaza.", 10, reach(RANK, 30)
+    # 28, 29 (Festival Plaza rank) and 32 (Mantine Surf) are left out until what the game
+    # does is known; see docs/games/ultra-moon.md. Do not give their numbers to anything else.
     yield 30, "More Room", "Have 16 Boxes in the PC.", 5, reach(BOXES, 16)
     yield 31, "All the Room", "Have all 32 Boxes in the PC.", 10, reach(BOXES, 32)
-    yield (32, "Surf's Up", "Have a Mantine Surf score on all four beaches.", 5,
-           when(*(f"0xX{MISC + 0x138 + 4 * beach:08x}>0" for beach in range(4))))
     yield 33, "An Egg!", "Have an Egg waiting at the Pokémon Nursery.", 3, when(f"0xH{NURSERY + 0x1D8:08x}=1")
     yield 34, "Rich", "Hold 9,999,999 Poké Dollars.", 25, reach(MONEY, 9999999)
     yield 35, "Battle Veteran", "Hold 1,000 BP.", 25, reach(BP, 1000)
