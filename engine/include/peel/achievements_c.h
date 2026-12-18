@@ -60,6 +60,26 @@ void peel_ach_frame(void);
 /* Takes the oldest unlock nobody has been told about yet. Returns 1 and fills `out`, or 0. */
 int peel_ach_next_unlock(struct peel_ach_unlock* out);
 
+/* One achievement of the open set, for a list. Starts with its size like peel_ach_unlock. */
+struct peel_ach_item {
+    uint32_t size;
+    uint32_t id;
+    uint32_t points;
+    uint32_t unlocked;        /* 1 or 0 */
+    int64_t unlock_time;      /* seconds since 1970 (UTC), 0 while locked */
+    uint32_t progress_value;  /* only meaningful if progress_target is not 0 */
+    uint32_t progress_target; /* 0: this achievement does not measure progress */
+    char title[128];
+    char description[256];
+};
+
+/* The number of achievements in the open set, 0 if none is open. */
+uint32_t peel_ach_count(void);
+
+/* Fills `out` with achievement `index` (0 to count - 1, in the order of the set) as it stands
+ * after the last frame. Returns 1, or 0 if there is no such achievement. */
+int peel_ach_item(uint32_t index, struct peel_ach_item* out);
+
 /* Call after a savestate was loaded or the game was reset. Unlocks are kept. */
 void peel_ach_reset(void);
 

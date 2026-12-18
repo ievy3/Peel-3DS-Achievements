@@ -253,6 +253,34 @@ int peel_ach_next_unlock(struct peel_ach_unlock* out) {
     }
 }
 
+uint32_t peel_ach_count(void) {
+    return session ? static_cast<std::uint32_t>(session->engine.achievements().size()) : 0;
+}
+
+int peel_ach_item(uint32_t index, struct peel_ach_item* out) {
+    if (!session || !out || out->size < sizeof(struct peel_ach_item) ||
+        index >= session->engine.achievements().size()) {
+        return 0;
+    }
+    try {
+        const Achievement& achievement = session->engine.achievements()[index];
+        const std::uint32_t size = out->size;
+        std::memset(out, 0, sizeof(*out));
+        out->size = size;
+        out->id = achievement.id;
+        out->points = achievement.points;
+        out->unlocked = achievement.unlocked ? 1 : 0;
+        out->unlock_time = achievement.unlocked ? achievement.unlock_time : 0;
+        out->progress_value = achievement.progress_value;
+        out->progress_target = achievement.progress_target;
+        CopyText(out->title, sizeof(out->title), achievement.title);
+        CopyText(out->description, sizeof(out->description), achievement.description);
+        return 1;
+    } catch (...) {
+        return 0;
+    }
+}
+
 void peel_ach_reset(void) {
     if (session) {
         session->engine.Reset();

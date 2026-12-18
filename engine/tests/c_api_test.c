@@ -58,6 +58,7 @@ static void write_text(const char* path, const char* text) {
 int main(int argc, char** argv) {
     char progress[1024], damaged[1100], missing[1100];
     struct peel_ach_unlock unlock;
+    struct peel_ach_item item;
     int frame;
 
     if (argc != 3 && argc != 4) {
@@ -76,6 +77,10 @@ int main(int argc, char** argv) {
     peel_ach_frame();
     peel_ach_reset();
     CHECK(peel_ach_next_unlock(&unlock) == 0);
+    memset(&item, 0, sizeof item);
+    item.size = sizeof item;
+    CHECK(peel_ach_count() == 0);
+    CHECK(peel_ach_item(0, &item) == 0);
     peel_ach_close();
 
     CHECK(peel_ach_open(NULL, progress, read_memory) == PEEL_ACH_BAD_ARGUMENT);
@@ -107,6 +112,25 @@ int main(int argc, char** argv) {
     CHECK(strcmp(unlock.title, "First Steps") == 0);
     CHECK(strcmp(unlock.description, "Finish the tutorial.") == 0);
     CHECK(peel_ach_next_unlock(&unlock) == 0);
+
+    /* The list: in the order of the set, as things stand now. */
+    CHECK(peel_ach_count() == 3);
+    CHECK(peel_ach_item(0, &item) == 1);
+    CHECK(item.id == 1 && item.unlocked == 1 && item.unlock_time > 0 && item.points == 5);
+    CHECK(strcmp(item.title, "First Steps") == 0);
+    CHECK(peel_ach_item(1, &item) == 1);
+    CHECK(item.id == 2 && item.unlocked == 0 && item.unlock_time == 0);
+    CHECK(item.progress_target == 100 && item.progress_value == 0); /* its trigger measures */
+    memory[0x2344] = 37;
+    peel_ach_frame();
+    CHECK(peel_ach_item(1, &item) == 1 && item.progress_value == 37);
+    memory[0x2344] = 0;
+    peel_ach_frame();
+    CHECK(peel_ach_item(2, &item) == 1 && item.id == 3 && item.progress_target == 0);
+    CHECK(peel_ach_item(3, &item) == 0);
+    item.size = 8;
+    CHECK(peel_ach_item(0, &item) == 0);
+    item.size = sizeof item;
 
     /* A caller built against a smaller struct is refused rather than overrun. */
     unlock.size = 8;
