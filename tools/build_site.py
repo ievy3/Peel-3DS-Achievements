@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate  # noqa: E402
 
 SET_DIR = "/data/peel/achievements/sets"
+ASSETS = Path(__file__).resolve().parent.parent / "site-assets"  # pictures made for the site
 
 STYLE = """
 :root { color-scheme: dark; --bg:#0e0f12; --panel:#17191e; --raise:#1e2127; --line:#272a32; --ink:#f2f2f3; --dim:#a0a4ae; --accent:#ffa233; --on-accent:#1a1204; --glow:rgba(255,162,51,.13); }
@@ -35,15 +36,22 @@ a { color:inherit; text-decoration:none; }
 .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
 .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; height:64px; }
 .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; }
-.mark { width:30px; height:30px; border-radius:9px; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; }
-.mark svg { width:17px; height:17px; }
+.mark { width:34px; height:34px; display:block; }
 .lang { display:flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
 .lang button { border:0; background:none; color:var(--dim); font:inherit; font-size:13px; font-weight:600; padding:5px 12px; border-radius:999px; cursor:pointer; }
 .lang button[aria-pressed="true"] { background:var(--raise); color:var(--ink); box-shadow:0 0 0 1px var(--line); }
-main { flex:1; width:100%; padding-top:34px; padding-bottom:80px; }
+main { flex:1; width:100%; padding-top:20px; padding-bottom:80px; }
 header.wrap { width:100%; }
 h1 { margin:0; font-size:clamp(30px, 6vw, 46px); line-height:1.12; letter-spacing:-.03em; font-weight:800; overflow-wrap:anywhere; }
 .lead { margin:12px 0 0; max-width:560px; color:var(--dim); font-size:17px; }
+.banner { position:relative; overflow:hidden; border-radius:26px; padding:clamp(26px, 5vw, 52px); min-height:330px; display:flex; flex-direction:column; justify-content:center;
+  color:#f4f4f5; background:#12131a url(assets/hero.webp) right center / auto 118% no-repeat; border:1px solid rgba(255,255,255,.07); }
+.banner::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, #12131a 0%, rgba(18,19,26,.85) 30%, rgba(18,19,26,0) 58%); }
+.banner > * { position:relative; }
+.banner .lead { color:#b9bcc6; max-width:400px; }
+.banner .stats li { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.1); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.banner .stats span { color:#b9bcc6; }
+.banner .stats b { color:#ffb14f; }
 .stats { display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 0; padding:0; list-style:none; }
 .stats li { min-width:112px; padding:12px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--line); }
 .stats b { display:block; font-size:24px; line-height:1.15; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
@@ -57,7 +65,8 @@ h1 { margin:0; font-size:clamp(30px, 6vw, 46px); line-height:1.12; letter-spacin
 .card { display:flex; gap:14px; align-items:center; height:100%; padding:16px; border-radius:18px; background:var(--panel); border:1px solid var(--line); transition:transform .15s, border-color .15s, background .15s; }
 .card:hover { transform:translateY(-2px); border-color:var(--accent); background:var(--raise); }
 .tile { flex:none; display:grid; place-items:center; width:60px; height:60px; border-radius:16px; color:#fff; font-size:26px; font-weight:800; line-height:1;
-  background:linear-gradient(140deg, hsl(var(--h) 62% 46%), hsl(calc(var(--h) + 42) 68% 30%)); box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
+  background:url(assets/tile.webp) center / cover, linear-gradient(140deg, hsl(var(--h) 66% 50%), hsl(calc(var(--h) + 42) 70% 32%)); background-blend-mode:multiply;
+  text-shadow:0 2px 6px rgba(0,0,0,.3); box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px -8px hsl(var(--h) 70% 30%); }
 .tile.big { width:92px; height:92px; border-radius:24px; font-size:42px; }
 .grow { min-width:0; flex:1; }
 .name { display:block; font-weight:700; font-size:17px; line-height:1.3; letter-spacing:-.01em; overflow-wrap:anywhere; }
@@ -82,8 +91,11 @@ h2 { margin:0 0 12px; font-size:13px; font-weight:700; letter-spacing:.08em; tex
 .items { margin:0; padding:0; list-style:none; border-radius:18px; background:var(--panel); border:1px solid var(--line); overflow:hidden; }
 .items > li { display:flex; gap:14px; padding:16px 18px; border-top:1px solid var(--line); }
 .items > li:first-child { border-top:0; }
-.medal { flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--raise); border:1px solid var(--line); color:var(--accent); }
-.medal svg { width:20px; height:20px; }
+.medal { flex:none; width:48px; height:48px; margin-top:-2px; filter:drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.empty img { display:block; width:150px; height:150px; margin:0 auto 10px; }
+.tiers { display:flex; flex-wrap:wrap; gap:6px 16px; margin:0 0 12px; padding:0; list-style:none; color:var(--dim); font-size:13px; }
+.tiers li { display:flex; align-items:center; gap:5px; } .tiers img { width:22px; height:22px; }
+.listhead { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:6px 16px; }
 .head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
 .desc { margin:3px 0 0; color:var(--dim); overflow-wrap:anywhere; }
 details { margin-top:8px; }
@@ -96,6 +108,7 @@ footer { padding:22px 0 40px; border-top:1px solid var(--line); color:var(--dim)
 [hidden] { display:none !important; }
 html:not(.js) .lang, html:not(.js) .find { display:none; }
 html[data-lang="ko"] .en, html[data-lang="en"] .ko { display:none; }
+@media (max-width:640px) { .banner { background-size:cover; background-position:72% center; min-height:0; } .banner::before { background:linear-gradient(90deg, rgba(18,19,26,.94) 0%, rgba(18,19,26,.78) 60%, rgba(18,19,26,.55) 100%); } }
 @media (max-width:520px) { .hero { align-items:flex-start; } .tile.big { width:68px; height:68px; border-radius:18px; font-size:30px; } .lang button { padding:5px 9px; } }
 @media (prefers-reduced-motion: reduce) { .card { transition:none; } .card:hover { transform:none; } }
 """
@@ -170,6 +183,25 @@ def tile(data, big=False):
     return f'<span class="tile{" big" if big else ""}" style="--h:{hue}" aria-hidden="true">{esc(letter)}</span>'
 
 
+TIERS = (("bronze", 5, "동", "Bronze"), ("silver", 25, "은", "Silver"), ("gold", None, "금", "Gold"))
+
+
+def medal(points):
+    """The picture beside an achievement goes by what it is worth."""
+    name = next(name for name, limit, _, _ in TIERS if limit is None or points <= limit)
+    return f'<img class="medal" src="assets/medal-{name}.webp" width="48" height="48" alt="" loading="lazy">'
+
+
+def tiers():
+    parts, low = [], 0
+    for name, limit, ko, en in TIERS:
+        span = f"{low}–{limit}" if limit is not None else f"{low}+"
+        parts.append(f'<li><img src="assets/medal-{name}.webp" width="22" height="22" alt="">'
+                     f'{both(f"{ko} {span}점", f"{en} {span} pts")}</li>')
+        low = (limit or 0) + 1
+    return f'<ul class="tiers">{"".join(parts)}</ul>'
+
+
 def pill(points):
     return (f'<span class="pill">{ICON["trophy"]}{points:,}'
             f'<span class="ko" lang="ko">점</span><span class="en" lang="en">&nbsp;pts</span></span>')
@@ -185,11 +217,12 @@ def page(title, body):
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <title>{esc(title)}</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <style>{STYLE}</style>
 </head>
 <body>
 <header class="wrap bar">
-<a class="brand" href="index.html"><span class="mark">{ICON["trophy"]}</span><span>Peel 3DS {both("업적", "Achievements")}</span></a>
+<a class="brand" href="index.html"><img class="mark" src="assets/logo.png" width="34" height="34" alt=""><span>Peel 3DS {both("업적", "Achievements")}</span></a>
 <div class="lang" role="group" aria-label="Language"><button type="button" value="ko" aria-pressed="false">한국어</button><button type="button" value="en" aria-pressed="true">English</button></div>
 </header>
 <main class="wrap">
@@ -225,13 +258,14 @@ def index_page(sets):
             f'<p id="none" class="empty" hidden>{both("찾는 게임이 없습니다.", "No game matches.")}</p>'
         )
     else:
-        listing = f'<p class="empty">{both("아직 올라온 세트가 없습니다.", "There are no sets yet.")}</p>'
+        listing = ('<p class="empty"><img src="assets/empty.webp" width="150" height="150" alt="">'
+                   f'{both("아직 올라온 세트가 없습니다.", "There are no sets yet.")}</p>')
     body = (
-        f'<h1>{both("업적 세트", "Achievement sets")}</h1>\n'
+        f'<section class="banner"><h1>{both("업적 세트", "Achievement sets")}</h1>\n'
         f'<p class="lead">{both("Peel 3DS에서 쓸 수 있는 게임별 업적을 찾아보세요.", "Browse the achievements made for each game on Peel 3DS.")}</p>\n'
         f'<ul class="stats"><li><b>{len(sets):,}</b>{both("게임", "Games")}</li>'
         f'<li><b>{total:,}</b>{both("업적", "Achievements")}</li>'
-        f'<li><b>{points:,}</b>{both("점수", "Points")}</li></ul>\n'
+        f'<li><b>{points:,}</b>{both("점수", "Points")}</li></ul></section>\n'
         f"{listing}"
     )
     return page("Peel 3DS achievement sets", body)
@@ -250,7 +284,7 @@ def set_page(data):
     rows = []
     for item in items:
         rows.append(
-            f'<li><span class="medal">{ICON["trophy"]}</span><div class="grow">'
+            f'<li>{medal(item["points"])}<div class="grow">'
             f'<div class="head"><span class="name">{esc(item["title"])}</span>{pill(item["points"])}</div>'
             f'<p class="desc">{esc(item["description"])}</p>'
             f'<details><summary>{both("조건식 보기", "Show trigger")}</summary><code>{esc(item["trigger"])}</code></details>'
@@ -262,7 +296,7 @@ def set_page(data):
         f'<div class="id">{title_id}</div><div class="meta">{"".join(chips)}</div></div></div>\n'
         f'<div class="get"><a class="button" href="sets/{title_id}.json" download>{ICON["down"]}{both("세트 받기", "Download set")}</a>'
         f'<p>{both(f"받은 파일을 SD 카드의 <code>{SET_DIR}</code> 폴더에 넣으세요. 게임을 시작할 때 읽습니다.", f"Put the file in <code>{SET_DIR}</code> on the SD card. It is read when the game starts.")}</p></div>\n'
-        f'<h2>{both("업적", "Achievements")}</h2>\n'
+        f'<div class="listhead"><h2>{both("업적", "Achievements")}</h2>{tiers()}</div>\n'
         f'<ul class="items">\n{chr(10).join(rows)}\n</ul>'
     )
     return page(f'{data["title"]} · Peel 3DS achievements', body)
@@ -319,7 +353,12 @@ def main(argv):
     for path, data in sets:
         files[f'{data["title_id"]}.html'] = set_page(data).encode("utf-8")
         files[f'sets/{data["title_id"]}.json'] = path.read_bytes()
+    for asset in sorted(ASSETS.iterdir()):
+        if asset.suffix == ".md":
+            continue
+        files[f"assets/{asset.name}"] = asset.read_bytes()
     (out / "sets").mkdir(parents=True, exist_ok=True)
+    (out / "assets").mkdir(exist_ok=True)
     for name, content in files.items():
         (out / name).write_bytes(content)
     print(f"{out}: {len(sets)} set(s), {sum(len(d['achievements']) for _, d in sets)} achievement(s)")

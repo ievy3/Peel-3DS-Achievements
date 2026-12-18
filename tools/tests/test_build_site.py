@@ -24,13 +24,15 @@ HOSTILE = {
 class Tags(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.tags, self.scripts, self.handlers, self.links = [], 0, 0, []
+        self.tags, self.scripts, self.handlers, self.links, self.images = [], 0, 0, [], []
 
     def handle_starttag(self, tag, attrs):
         self.tags.append(tag)
         self.scripts += tag == "script"
         self.handlers += sum(name.startswith("on") for name, _ in attrs)
         self.links += [value for name, value in attrs if name in ("href", "src")]
+        if tag == "img":
+            self.images += [value for name, value in attrs if name == "src"]
 
 
 def build(out, *sources):
@@ -48,8 +50,11 @@ def main():
         run = build(out, source, TOOLS.parent / "examples")
         assert run.returncode == 0, run.stderr
         names = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
-        assert names == [".nojekyll", "00040000000BAD00.html", "0004000000FFFF00.html", "index.html",
-                         "sets/00040000000BAD00.json", "sets/0004000000FFFF00.json"], names
+        assets = sorted(f"assets/{p.name}" for p in (TOOLS.parent / "site-assets").iterdir() if p.suffix != ".md")
+        assert assets and [n for n in names if n.startswith("assets/")] == assets, names
+        assert [n for n in names if not n.startswith("assets/")] == [
+            ".nojekyll", "00040000000BAD00.html", "0004000000FFFF00.html", "index.html",
+            "sets/00040000000BAD00.json", "sets/0004000000FFFF00.json"], names
         assert json.loads((out / "sets/00040000000BAD00.json").read_text(encoding="utf-8")) == HOSTILE
         for name in names:
             if not name.endswith(".html"):
@@ -57,8 +62,9 @@ def main():
             text = (out / name).read_text(encoding="utf-8")
             tags = Tags()
             tags.feed(text)
-            # One script (the site's own), no event handlers, no image, and every link stays in the site.
-            assert tags.scripts == 1 and not tags.handlers and "img" not in tags.tags, name
+            # One script (the site's own), no event handlers, only the site's own pictures, and every link stays in the site.
+            assert tags.scripts == 1 and not tags.handlers, name
+            assert all(src.startswith("assets/") for src in tags.images), (name, tags.images)
             for link in tags.links:
                 assert ":" not in link and not link.startswith("/") and ".." not in link, (name, link)
                 assert (out / link).is_file(), (name, link)
